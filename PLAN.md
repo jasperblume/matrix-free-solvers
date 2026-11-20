@@ -43,9 +43,9 @@ Chapter and section numbers below were drafted from memory. Check them against e
 
 **Before the meeting (Jasper)**
 
-- [ ] Draft this plan
-- [ ] Create the GitHub repository
-- [ ] Publish this plan to the repository
+- [x] Draft this plan
+- [x] Create the GitHub repository
+- [x] Publish this plan to the repository
 
 **Before the meeting (everyone)**
 
