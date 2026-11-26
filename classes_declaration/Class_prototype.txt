@@ -1,0 +1,194 @@
+link : https://dcsm.epfl.ch/code-skeleton/
+
+Raw text :
+
+# ***************
+# *** Poisson ***
+# ***************
+
+class Poisson2D
+# Variables
+private Grid2d &mGrid
+private double (*u)(double x, double y)
+private double (*f)(double x, double y)
+private const Eigen::VectorXd mExactSol
+private const Eigen::VectorXd mF
+
+# Constructor
+public Poisson2D(Grid2d, std::function<double(double, double)>, std::function<double(double, double)>))
+
+# Methods
+public const::VectorXd GetExactSol() const
+public const::VectorXd GetRightHandSide() const
+
+
+class Poisson3D
+# Variables
+private Grid3d &mGrid
+private double (*u)(double x, double y, double z)
+private double (*f)(double x, double y, double z)
+private const Eigen::VectorXd mExactSol
+private const Eigen::VectorXd mF
+
+# Constructor
+public Poisson2D(Grid3d, std::function<double(double x, double, double)>, std::function<double(double, double, double)>))
+
+# Methods
+public const::VectorXd GetExactSol() const
+public const::VectorXd GetRightHandSide() const
+
+
+
+
+# ************
+# *** Grid ***
+# ************
+
+
+class Grid
+# Variables
+private int mNx
+private int mNy
+private double mLx
+private double mLy
+private double mHx
+private double mHy
+
+# Methods
+public int GetNx() const
+public int GetNy() const
+public double GetLx() const
+public double GetLy() const
+public double GetHx() const
+public double GetHy() const
+
+protected SetHx() const
+protected SetHy() const
+
+
+class Grid2d(Grid)
+# Constructor
+public Grid2d(int Nx, int Ny, double Lx, double Ly)
+
+# Methods
+public Eigen::VectorXd Discretize(std::function<double(double, double)> f) const
+public int GetIndex(int i, int j) const
+
+
+class Grid3d(Grid)
+# Variables
+private int mNz
+private double mLz
+private double mHz
+
+# Constructor
+public Grid3d(int Nx, int Ny, int Nz, double Lx, double Ly, double Lz)
+
+# Methods
+public Eigen::VectorXd Discretize(std::function<double(double, double, double)> f) const
+public int GetIndex(int i, int j) const
+
+
+
+
+# ************
+# *** y=Ax ***
+# ************
+
+
+class LinearOperator
+# Methods
+public pure virtual Eigen::VectorXd ComputeMatVectProduct(const Eigen::VectorXd &u)
+
+
+class LinearOperator2D(LinearOperator)
+# Variables
+private Grid2d mGrid
+
+# Constructor
+public LinearOperator2D(const Grid2D &grid)
+
+# Methods
+public Eigen::VectorXd ComputeMatVectProduct(const Eigen::VectorXd &u) const
+
+
+
+
+class LinearOperator3D(LinearOperator)
+# Variables
+private Grid3d mGrid
+
+# Constructor
+public LinearOperator3D(const Grid3D &grid)
+
+# Methods
+public Eigen::VectorXd ComputeMatVectProduct(const Eigen::VectorXd &u) const
+
+
+
+# ***************
+# *** Solveur ***
+# ***************
+
+class Solver
+# Variables
+private double mtol
+private int mMaxIter
+
+# Methods
+protected Setmtol() const
+protected SetmMaxIter() const
+
+public pure virtual Eigen::VectorXd Solve(const LinearOperator &A, const Eigen::VectorXd f)
+
+
+class SolverCG(Solver)
+# Constructor
+public SolverCg(double, int)
+
+# Methods
+public Eigen::VectorXd Solve(const LinearOperator &A, const Eigen::VectorXd f)
+
+
+
+
+class SolverPCG(Solver)
+# Variables
+private Preconditioner &mPrecond
+
+# Constructor
+public SolverPCG(double, int, Preconditioner)
+
+# Methods
+public Eigen::VectorXd Solve(const LinearOperator &A, const Eigen::VectorXd f)
+
+
+
+# ***************
+# *** Precond ***
+# ***************
+
+class Preconditioning
+public pure virtual virtual Eigen::VectorXd ApplyPrecond(Eigen::VectorXd &r) const
+
+
+
+
+
+class Jacobi(Preconditioning)
+# Variable
+private Eigen::VectorXd mInvDiag;
+
+# Constructor
+public Jacobi(const Eigen::VectorXd &diagA)
+
+# Methods
+public Eigen::VectorXd ApplyPrecond(Eigen::VectorXd &r) const
+
+
+
+
+class MultiGrid(Preconditioning)
+
+
+

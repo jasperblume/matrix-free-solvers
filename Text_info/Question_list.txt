@@ -1,5 +1,6 @@
 - Shape of the space we need to consider
 - Is the matrix always the same format (4 / -1 in the 2D context)
 - Specific case of a rectangle for the u and f given or the general problem of Poisson
+- Conditions on external border ? D
 
 - feedback on the class prototype

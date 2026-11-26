@@ -1,0 +1,12 @@
+#ifndef LINEAR_OPERATOR_HPP
+#define LINEAR_OPERATOR_HPP
+
+#include <Eigen/Dense>
+
+class LinearOperator
+{
+public:
+    virtual Eigen::VectorXd ComputeMatVectProduct(const Eigen::VectorXd &u) const = 0;
+};
+
+#endif
