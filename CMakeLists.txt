@@ -31,6 +31,9 @@ endif()
 # Create executable
 add_executable(main
     main.cpp
+    classes_declaration/Grid/Grid.cpp
+    classes_declaration/Grid/Grid2D.cpp
+    classes_declaration/Grid/Grid3D.cpp
 )
 
 # Include directories
