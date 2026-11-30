@@ -1,9 +1,9 @@
 #ifndef GRID_2D_HPP
 #define GRID_2D_HPP
 
+#include "Grid.hpp"
 #include <Eigen/Dense>
 #include <functional>
-#include "Grid.hpp"
 
 class Grid2D : public Grid
 {
