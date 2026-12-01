@@ -24,7 +24,7 @@ public:
     int GetIndex(int i, int j) const;
 
     /// Samples f at every interior point.
-    Eigen::VectorXd Discretize(std::function<double(double x, double y)> f) const;
+    Eigen::VectorXd Discretize(std::function<double(double x, double y)> &f) const;
 
     /// Next coarser grid for multigrid. Requires Nx, Ny odd; coarse point I sits on fine point 2I + 1.
     Grid2D Coarsen() const;
