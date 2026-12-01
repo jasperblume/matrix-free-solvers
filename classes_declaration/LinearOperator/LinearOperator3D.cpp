@@ -12,7 +12,3 @@ LinearOperator3D::LinearOperator3D(const Grid3D &grid)
 // *******************
 // ***** Methods *****
 // *******************
-
-Eigen::VectorXd LinearOperator3D::ComputeMatVectProduct(const Eigen::VectorXd &u) const
-{
-}

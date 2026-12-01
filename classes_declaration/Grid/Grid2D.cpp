@@ -15,7 +15,7 @@ int Grid2D::GetIndex(int i, int j) const
     return i + j * GetNx();
 }
 
-Eigen::VectorXd Grid2D::Discretize(std::function<double(double x, double y)> f) const
+Eigen::VectorXd Grid2D::Discretize(std::function<double(double x, double y)> &f) const
 {
     Eigen::VectorXd v(GetNumberOfUnknowns());
     for (int j = 0; j < GetNy(); ++j)

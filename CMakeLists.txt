@@ -34,6 +34,16 @@ add_executable(main
     classes_declaration/Grid/Grid.cpp
     classes_declaration/Grid/Grid2D.cpp
     classes_declaration/Grid/Grid3D.cpp
+
+    classes_declaration/LinearOperator/LinearOperator2D.cpp
+    # classes_declaration/LinearOperator/LinearOperator3D.cpp
+
+    classes_declaration/Poisson/Poisson.cpp
+    classes_declaration/Poisson/Poisson2D.cpp
+    classes_declaration/Poisson/Poisson3D.cpp
+
+    classes_declaration/Solver/Solver.cpp
+    classes_declaration/Solver/SolverCG.cpp
 )
 
 # Include directories
