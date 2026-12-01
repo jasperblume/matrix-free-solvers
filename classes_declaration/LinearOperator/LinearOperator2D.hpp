@@ -3,13 +3,12 @@
 
 #include "LinearOperator.hpp"
 #include "../Grid/Grid2D.hpp"
-#include <Eigen/Dense>
 
 class LinearOperator2D : public LinearOperator
 {
 private:
     // Variables
-    const Grid2D &mGrid;
+    const Grid2D &mgrid;
 
 public:
     // Constructor
