@@ -17,14 +17,15 @@ int Grid2D::GetIndex(int i, int j) const
 
 Eigen::VectorXd Grid2D::Discretize(std::function<double(double x, double y)> &f) const
 {
+    double SpaceX = GetHx();
+    double Spacey = GetHy();
     Eigen::VectorXd v(GetNumberOfUnknowns());
-    for (int j = 0; j < GetNy(); ++j)
+    for (int j = 0; j < GetNy(); j++)
     {
-        const double y = (j + 1) * GetHy();
-        for (int i = 0; i < GetNx(); ++i)
+        for (int i = 0; i < GetNx(); i++)
         {
-            const double x = (i + 1) * GetHx();
-            v(GetIndex(i, j)) = f(x, y);
+
+            v(GetIndex(i, j)) = f((i + 1) * SpaceX, (j + 1) * Spacey);
         }
     }
     return v;
