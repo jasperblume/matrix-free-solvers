@@ -20,8 +20,17 @@ public:
     /// Number of unknowns, Nx * Ny.
     int GetNumberOfUnknowns() const;
 
+    /// Total number of points
+    int GetNumberOfPoints() const;
+
     /// Position of point (i, j) in a vector.
+    int GetGridIndex(int i, int j) const;
+
+    /// Position of interior point (i, j) in a vector.
     int GetIndex(int i, int j) const;
+
+    /// Samples f at every point.
+    Eigen::VectorXd DiscretizeGrid(std::function<double(double x, double y)> &f) const;
 
     /// Samples f at every interior point.
     Eigen::VectorXd Discretize(std::function<double(double x, double y)> &f) const;

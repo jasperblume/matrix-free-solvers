@@ -16,10 +16,11 @@
 
 void print(const Eigen::VectorXd &u_approx, const Eigen::VectorXd &u_exact);
 
-int Nx = 1000;
-int Ny = 1000;
+int Nx = 1;
+int Ny = 1;
 double Lx = 1;
 double Ly = 1;
+
 /*
 std::function<double(double, double)> u = [](double x, double y)
 {
@@ -91,7 +92,7 @@ int main()
     std::cout << "Error : " << diff << std::endl;
     std::cout << "Rel error : " << relativeError << std::endl;
 
-    return 0;
+        return 0;
 }
 
 void print(const Eigen::VectorXd &u_approx, const Eigen::VectorXd &u_exact)

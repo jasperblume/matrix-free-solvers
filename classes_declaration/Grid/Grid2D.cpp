@@ -10,9 +10,35 @@ int Grid2D::GetNumberOfUnknowns() const
     return GetNx() * GetNy();
 }
 
+int Grid2D::GetNumberOfPoints() const
+{
+    return GetNxTotal() * GetNyTotal();
+}
+
+int Grid2D::GetGridIndex(int i, int j) const
+{
+    return i + j * GetNxTotal();
+}
+
 int Grid2D::GetIndex(int i, int j) const
 {
     return i + j * GetNx();
+}
+
+Eigen::VectorXd Grid2D::DiscretizeGrid(std::function<double(double x, double y)> &f) const
+{
+    double SpaceX = GetHx();
+    double Spacey = GetHy();
+    Eigen::VectorXd v(GetNumberOfPoints());
+    for (int j = 0; j < GetNyTotal(); j++)
+    {
+        for (int i = 0; i < GetNxTotal(); i++)
+        {
+
+            v(GetGridIndex(i, j)) = f(i * SpaceX, j * Spacey);
+        }
+    }
+    return v;
 }
 
 Eigen::VectorXd Grid2D::Discretize(std::function<double(double x, double y)> &f) const

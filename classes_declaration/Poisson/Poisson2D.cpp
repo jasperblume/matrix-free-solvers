@@ -12,5 +12,5 @@ Poisson2D::Poisson2D(const Grid2D &grid,
       mFuncF(f)
 {
     SetExactSolution(grid.Discretize(u_exact));
-    SetRightHandSide(grid.Discretize(f));
+    SetRightHandSide(grid.Discrxetize(f));
 }

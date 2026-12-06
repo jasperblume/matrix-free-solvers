@@ -26,6 +26,8 @@ public:
 
     int GetNx() const;
     int GetNy() const;
+    int GetNxTotal() const;
+    int GetNyTotal() const;
     double GetLx() const;
     double GetLy() const;
     double GetHx() const;

@@ -1,0 +1,82 @@
+#include "classes_declaration/Grid/Grid.hpp"
+#include "classes_declaration/Grid/Grid2D.hpp"
+// #include "classes_declaration/Grid/Grid3D.hpp"
+
+#include "classes_declaration/Poisson/Poisson.hpp"
+#include "classes_declaration/Poisson/Poisson2D.hpp"
+#include "classes_declaration/Poisson/Poisson3D.hpp"
+
+#include "classes_declaration/LinearOperator/LinearOperator2D.hpp"
+
+#include "classes_declaration/Solver/Solver.hpp"
+#include "classes_declaration/Solver/SolverCG.hpp"
+
+#include <iostream>
+#include <cmath>
+
+void print(const Eigen::VectorXd &u_approx, const Eigen::VectorXd &u_exact);
+
+int Nx = 3;
+int Ny = 2;
+double Lx = 1;
+double Ly = 1;
+
+auto f = [](double x, double y)
+{
+    return x + 10 * y;
+};
+
+auto u1 = [](double x, double y)
+{
+    return sin(M_PI * x / Lx) * sin(2 * M_PI * y / Ly);
+};
+
+auto f1 = [](double x, double y)
+{
+    return M_PI * M_PI * (1.0 / (Lx * Lx) + 4.0 / (Ly * Ly)) * sin(M_PI * x / Lx) * sin(2 * M_PI * y / Ly);
+};
+
+int main()
+{
+    double tol = 1e-10;
+    int maxIter = 10000;
+
+    Grid2D MyGrid(Nx, Ny, Lx, Ly);
+
+    Poisson2D MyPb(MyGrid, u1, f);
+
+    Eigen::VectorXd u_exact = MyPb.GetExactSolution();
+    Eigen::VectorXd f_vect = MyPb.GetRightHandSide();
+
+    std::cout << "u_exact size: " << u_exact.size() << std::endl;
+    std::cout << "f_vect size: " << f_vect.size() << std::endl;
+
+    /*
+
+    LinearOperator2D A(MyGrid);
+    SolverCG MySolver(tol, maxIter);
+
+    Eigen::VectorXd u_approx(MyGrid.GetNumberOfUnknowns());
+    // u_approx = MySolver.Solve(A, f_vect);
+
+    // std::cout << "Solution (approx | exact) :\n";
+    // print(u_approx, u_exact);
+
+    // double diff = (u_approx - u_exact).norm();
+    // double relativeError = (u_approx - u_exact).norm() / u_exact.norm();
+    // std::cout << "Error : " << diff << std::endl;
+    // std::cout << "Rel error : " << relativeError << std::endl;
+
+    std::cout << "f :\n";
+    std::cout << f_vect << std::endl;
+    */
+    return 0;
+}
+
+void print(const Eigen::VectorXd &u_approx, const Eigen::VectorXd &u_exact)
+{
+    for (int i = 0; i < u_approx.size(); i++)
+    {
+        std::cout << u_approx[i] << " | " << u_exact[i] << std::endl;
+    }
+}

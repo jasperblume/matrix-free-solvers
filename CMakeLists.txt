@@ -46,6 +46,23 @@ add_executable(main
     classes_declaration/Solver/SolverCG.cpp
 )
 
+add_executable(test
+    test.cpp
+    classes_declaration/Grid/Grid.cpp
+    classes_declaration/Grid/Grid2D.cpp
+    classes_declaration/Grid/Grid3D.cpp
+
+    classes_declaration/LinearOperator/LinearOperator2D.cpp
+    #classes_declaration/LinearOperator/LinearOperator3D.cpp
+
+    classes_declaration/Poisson/Poisson.cpp
+    classes_declaration/Poisson/Poisson2D.cpp
+    classes_declaration/Poisson/Poisson3D.cpp
+
+    classes_declaration/Solver/Solver.cpp
+    classes_declaration/Solver/SolverCG.cpp
+)
+
 # Include directories
 target_include_directories(main SYSTEM PRIVATE
     ${eigen_SOURCE_DIR}
@@ -54,3 +71,13 @@ target_include_directories(main SYSTEM PRIVATE
 target_include_directories(main PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/classes_declaration
 )
+
+
+target_include_directories(test SYSTEM PRIVATE
+    ${eigen_SOURCE_DIR}
+)
+
+target_include_directories(test PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/classes_declaration
+)
+
