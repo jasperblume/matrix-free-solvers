@@ -34,7 +34,7 @@ public:
     /// Samples f at every interior point.
     Eigen::VectorXd Discretize(std::function<double(double x, double y, double z)> f) const;
 
-    /// Next coarser grid for multigrid. Requires Nx, Ny, Nz odd.
+    /// Next coarser grid for multigrid. Requires Nx, Ny, Nz odd; coarse point I sits on fine point 2I + 1.
     Grid3D Coarsen() const;
 };
 
