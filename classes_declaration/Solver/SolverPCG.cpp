@@ -1,0 +1,78 @@
+#include "SolverPCG.hpp"
+
+#include <iostream>
+
+// *******************
+// *** Constructor ***
+// *******************
+
+SolverPCG::SolverPCG(const double &tol, const int &iter, const Preconditioner &precond)
+    : mPrecond(precond)
+{
+    SetmTol(tol);
+    SetmMaxIter(iter);
+}
+
+// *******************
+// ***** Methods *****
+// *******************
+
+const Preconditioner &SolverPCG::GetmPrecond() const
+{
+    return mPrecond;
+}
+
+Eigen::VectorXd SolverPCG::Solve(const LinearOperator &A, const Eigen::VectorXd &f) const
+{
+    int maxIter = GetmMaxIter();
+    double tol = GetmTol();
+    int unkowns = f.size();
+    const Preconditioner &precond = GetmPrecond();
+
+    Eigen::VectorXd u_old = Eigen::VectorXd::Zero(unkowns);
+    Eigen::VectorXd u_new = Eigen::VectorXd::Zero(unkowns);
+
+    Eigen::VectorXd res_old = f - A.ComputeMatVectProduct(u_old);
+    Eigen::VectorXd res_new = Eigen::VectorXd::Zero(unkowns);
+
+    Eigen::VectorXd z_old = precond.ApplyPrecond(res_old);
+    Eigen::VectorXd z_new = Eigen::VectorXd::Zero(unkowns);
+
+    Eigen::VectorXd dir_old = z_old;
+    Eigen::VectorXd dir_new = Eigen::VectorXd::Zero(unkowns);
+
+    Eigen::VectorXd y = Eigen::VectorXd::Zero(unkowns);
+
+    double alpha = 0;
+    double beta = 0;
+
+    double err = res_old.norm() / f.norm();
+
+    int i = 0;
+
+    while ((err > tol) && (i < maxIter))
+    {
+        y = A.ComputeMatVectProduct(dir_old);
+
+        alpha = res_old.dot(z_old) / dir_old.dot(y);
+
+        u_new = u_old + alpha * dir_old;
+
+        res_new = res_old - alpha * y;
+        z_new = precond.ApplyPrecond(res_new);
+
+        beta = res_new.dot(z_new) / res_old.dot(z_old);
+        dir_new = z_new + beta * dir_old;
+
+        err = z_new.norm() / f.norm();
+
+        u_old = u_new;
+        res_old = res_new;
+        z_old = z_new;
+        dir_old = dir_new;
+
+        i++;
+    }
+    std::cout << "i (Jacobi): " << i << std::endl;
+    return u_old;
+}

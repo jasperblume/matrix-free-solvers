@@ -8,13 +8,15 @@ class SolverPCG : public Solver
 {
 private:
     // Variables
-    Preconditioner &mPrecond;
+    const Preconditioner &mPrecond;
 
+public:
     // Constructor
-    SolverPCG(double tol, int iter, Preconditioner &mPrecond);
+    SolverPCG(const double &tol, const int &iter, const Preconditioner &Precond);
 
     // Methods
-    Eigen::VectorXd Solve(const LinearOperator &A, const Eigen::VectorXd f) const override;
+    const Preconditioner &GetmPrecond() const;
+    Eigen::VectorXd Solve(const LinearOperator &A, const Eigen::VectorXd &f) const;
 };
 
 #endif

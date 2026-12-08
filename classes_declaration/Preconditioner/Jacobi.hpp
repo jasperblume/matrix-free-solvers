@@ -2,7 +2,6 @@
 #define JACOBI_HPP
 
 #include "Preconditioner.hpp"
-#include <Eigen/Dense>
 
 class Jacobi : public Preconditioner
 {
@@ -12,10 +11,10 @@ private:
 
 public:
     // Constructor
-    Jacobi(const Eigen::VectorXd &diagA);
+    Jacobi(const Eigen::VectorXd &invdiagA);
 
     // Methods
-    Eigen::VectorXd ApplyPrecond(Eigen::VectorXd &r) const override;
+    Eigen::VectorXd ApplyPrecond(const Eigen::VectorXd &r) const override;
 };
 
 #endif

@@ -8,8 +8,12 @@
 
 #include "classes_declaration/LinearOperator/LinearOperator2D.hpp"
 
+#include "classes_declaration/Preconditioner/Preconditioner.hpp"
+#include "classes_declaration/Preconditioner/Jacobi.hpp"
+
 #include "classes_declaration/Solver/Solver.hpp"
 #include "classes_declaration/Solver/SolverCG.hpp"
+#include "classes_declaration/Solver/SolverPCG.hpp"
 
 #include <iostream>
 #include <cmath>
@@ -68,28 +72,47 @@ auto f3 = [](double x, double y)
 
 int main()
 {
-    double tol = 1e-10;
-    int maxIter = 10000;
+    const double tol = 1e-10;
+    const int maxIter = 10000;
 
     Grid2D MyGrid(Nx, Ny, Lx, Ly);
-    Poisson2D MyPb(MyGrid, u2, f2);
+    Poisson2D MyPb(MyGrid, u3, f3);
     LinearOperator2D A(MyGrid);
-    SolverCG MySolver(tol, maxIter);
+    SolverCG MySolver1(tol, maxIter);
+
+    double hx = MyGrid.GetHx();
+    double hy = MyGrid.GetHy();
+    int unknows = MyGrid.GetNumberOfUnknowns();
+    double A_inv = 1 / ((2. / pow(hx, 2)) + (2. / pow(hy, 2)));
+
+    Eigen::VectorXd InvA = Eigen::VectorXd::Constant(unknows, A_inv);
+    const Jacobi &MyJacobi(InvA);
+
+    SolverPCG MySolver2(tol, maxIter, MyJacobi);
 
     Eigen::VectorXd u_exact = MyPb.GetExactSolution();
     Eigen::VectorXd f_vect = MyPb.GetRightHandSide();
 
-    Eigen::VectorXd u_approx(MyGrid.GetNumberOfUnknowns());
+    Eigen::VectorXd u_approx1(unknows);
+    Eigen::VectorXd u_approx2(unknows);
 
-    u_approx = MySolver.Solve(A, f_vect);
+    u_approx1 = MySolver1.Solve(A, f_vect);
+    u_approx2 = MySolver2.Solve(A, f_vect);
 
     // std::cout << "Solution (approx | exact) :\n";
-    // print(u_approx, u_exact);
+    // print(u_approx1, u_exact);
 
-    double diff = (u_approx - u_exact).norm();
-    double relativeError = (u_approx - u_exact).norm() / u_exact.norm();
-    std::cout << "Error : " << diff << std::endl;
-    std::cout << "Rel error : " << relativeError << std::endl;
+    double diff1 = (u_approx1 - u_exact).norm();
+    double diff2 = (u_approx2 - u_exact).norm();
+
+    double relError1 = (u_approx1 - u_exact).norm() / u_exact.norm();
+    double relError2 = (u_approx2 - u_exact).norm() / u_exact.norm();
+
+    std::cout << "Error CG: " << diff1 << std::endl;
+    std::cout << "Error PCG (Jacobi): " << diff1 << std::endl;
+
+    std::cout << "Rel error CG: " << relError1 << std::endl;
+    std::cout << "Rel error PCG (Jacobi): " << relError2 << std::endl;
 
     return 0;
 }
