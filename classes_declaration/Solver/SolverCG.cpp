@@ -6,6 +6,7 @@
 // *** Constructor ***
 // *******************
 
+// Specific constructor
 SolverCG::SolverCG(const double &tol, const int &iter)
 {
     SetmTol(tol);
@@ -16,6 +17,7 @@ SolverCG::SolverCG(const double &tol, const int &iter)
 // ***** Methods *****
 // *******************
 
+// Iterative conjugate gradient algorith to approximate u
 Eigen::VectorXd SolverCG::Solve(const LinearOperator &A, const Eigen::VectorXd &f) const
 {
     int maxIter = GetmMaxIter();

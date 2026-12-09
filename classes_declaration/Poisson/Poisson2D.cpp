@@ -4,6 +4,7 @@
 // *** Constructor ***
 // *******************
 
+// Specific constructor
 Poisson2D::Poisson2D(const Grid2D &grid,
                      std::function<double(double x, double y)> u_exact,
                      std::function<double(double x, double y)> f)

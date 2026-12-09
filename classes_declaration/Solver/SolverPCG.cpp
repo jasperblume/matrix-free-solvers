@@ -6,6 +6,7 @@
 // *** Constructor ***
 // *******************
 
+// Specific constructor
 SolverPCG::SolverPCG(const double &tol, const int &iter, const Preconditioner &precond)
     : mPrecond(precond)
 {
@@ -17,17 +18,13 @@ SolverPCG::SolverPCG(const double &tol, const int &iter, const Preconditioner &p
 // ***** Methods *****
 // *******************
 
-const Preconditioner &SolverPCG::GetmPrecond() const
-{
-    return mPrecond;
-}
-
+// Iterative preconditined conjugate gradient algorith to approximate u
 Eigen::VectorXd SolverPCG::Solve(const LinearOperator &A, const Eigen::VectorXd &f) const
 {
     int maxIter = GetmMaxIter();
     double tol = GetmTol();
     int unkowns = f.size();
-    const Preconditioner &precond = GetmPrecond();
+    const Preconditioner &precond = mPrecond;
 
     Eigen::VectorXd u_old = Eigen::VectorXd::Zero(unkowns);
     Eigen::VectorXd u_new = Eigen::VectorXd::Zero(unkowns);

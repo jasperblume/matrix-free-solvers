@@ -14,27 +14,22 @@
 class Grid3D : public Grid
 {
 private:
+    // Variables
     int mNz;
     double mLz;
     double mHz;
 
 public:
+    // Constructor
     Grid3D(int Nx, int Ny, int Nz, double Lx, double Ly, double Lz);
 
+    // Methods
     int GetNz() const;
     double GetLz() const;
     double GetHz() const;
-
-    /// Number of unknowns, Nx * Ny * Nz.
     int GetNumberOfUnknowns() const;
-
-    /// Position of point (i, j, l) in a vector.
     int GetIndex(int i, int j, int l) const;
-
-    /// Samples f at every interior point.
     Eigen::VectorXd Discretize(std::function<double(double x, double y, double z)> f) const;
-
-    /// Next coarser grid for multigrid. Requires Nx, Ny, Nz odd.
     Grid3D Coarsen() const;
 };
 

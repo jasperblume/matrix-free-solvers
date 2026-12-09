@@ -10,6 +10,7 @@
 class Grid
 {
 private:
+    // Variables
     int mNx;
     int mNy;
     double mLx;
@@ -18,12 +19,14 @@ private:
     double mHy;
 
 protected:
-    // Only derived classes (Grid2D, Grid3D) may construct a Grid.
+    // Constructor
     Grid(int Nx, int Ny, double Lx, double Ly);
 
 public:
+    // Destructor
     virtual ~Grid() = default;
 
+    // Methods
     int GetNx() const;
     int GetNy() const;
     double GetLx() const;

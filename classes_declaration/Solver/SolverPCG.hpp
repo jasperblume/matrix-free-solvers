@@ -15,7 +15,6 @@ public:
     SolverPCG(const double &tol, const int &iter, const Preconditioner &Precond);
 
     // Methods
-    const Preconditioner &GetmPrecond() const;
     Eigen::VectorXd Solve(const LinearOperator &A, const Eigen::VectorXd &f) const;
 };
 
