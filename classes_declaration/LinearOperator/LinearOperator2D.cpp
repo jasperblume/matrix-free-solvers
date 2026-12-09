@@ -5,6 +5,7 @@
 // *** Constructor ***
 // *******************
 
+// Specific constructor
 LinearOperator2D::LinearOperator2D(const Grid2D &grid)
     : mgrid(grid)
 {
@@ -14,6 +15,7 @@ LinearOperator2D::LinearOperator2D(const Grid2D &grid)
 // ***** Methods *****
 // *******************
 
+// Approximate v ≈ -Δx with a stencil
 Eigen::VectorXd LinearOperator2D::ComputeMatVectProduct(const Eigen::VectorXd &u) const
 {
     double Hx2 = pow(mgrid.GetHx(), 2);

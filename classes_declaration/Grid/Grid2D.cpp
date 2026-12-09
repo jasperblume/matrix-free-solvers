@@ -1,35 +1,49 @@
 #include "Grid2D.hpp"
 
+// *******************
+// *** Constructor ***
+// *******************
+
+// Specific constructor
 Grid2D::Grid2D(int Nx, int Ny, double Lx, double Ly)
     : Grid(Nx, Ny, Lx, Ly)
 {
 }
 
+// *******************
+// ***** Methods *****
+// *******************
+
+// Compute the number of unknows in the system
 int Grid2D::GetNumberOfUnknowns() const
 {
     return GetNx() * GetNy();
 }
 
+// Extract the vector index out of the grid (See convention)
 int Grid2D::GetIndex(int i, int j) const
 {
     return i + j * GetNx();
 }
 
+// Discretize a function over the interior points of our grid
 Eigen::VectorXd Grid2D::Discretize(std::function<double(double x, double y)> &f) const
 {
+    double SpaceX = GetHx();
+    double Spacey = GetHy();
     Eigen::VectorXd v(GetNumberOfUnknowns());
-    for (int j = 0; j < GetNy(); ++j)
+    for (int j = 0; j < GetNy(); j++)
     {
-        const double y = (j + 1) * GetHy();
-        for (int i = 0; i < GetNx(); ++i)
+        for (int i = 0; i < GetNx(); i++)
         {
-            const double x = (i + 1) * GetHx();
-            v(GetIndex(i, j)) = f(x, y);
+
+            v(GetIndex(i, j)) = f((i + 1) * SpaceX, (j + 1) * Spacey);
         }
     }
     return v;
 }
 
+//
 Grid2D Grid2D::Coarsen() const
 {
     return Grid2D((GetNx() - 1) / 2, (GetNy() - 1) / 2, GetLx(), GetLy());

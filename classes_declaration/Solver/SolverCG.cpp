@@ -6,6 +6,7 @@
 // *** Constructor ***
 // *******************
 
+// Specific constructor
 SolverCG::SolverCG(const double &tol, const int &iter)
 {
     SetmTol(tol);
@@ -16,6 +17,7 @@ SolverCG::SolverCG(const double &tol, const int &iter)
 // ***** Methods *****
 // *******************
 
+// Iterative conjugate gradient algorith to approximate u
 Eigen::VectorXd SolverCG::Solve(const LinearOperator &A, const Eigen::VectorXd &f) const
 {
     int maxIter = GetmMaxIter();
@@ -51,8 +53,8 @@ Eigen::VectorXd SolverCG::Solve(const LinearOperator &A, const Eigen::VectorXd &
         beta = res_new.dot(res_new) / res_old.dot(res_old);
         dir_new = res_new + beta * dir_old;
 
-        // err = res_new.norm() / f.norm();
-        err = res_new.norm();
+        err = res_new.norm() / f.norm();
+        // err = res_new.norm();
 
         u_old = u_new;
         res_old = res_new;
@@ -61,6 +63,6 @@ Eigen::VectorXd SolverCG::Solve(const LinearOperator &A, const Eigen::VectorXd &
         i++;
     }
     std::cout << "i : " << i << std::endl;
-    std::cout << "err : " << err << std::endl;
+    // std::cout << "err : " << err << std::endl;
     return u_old;
 }
