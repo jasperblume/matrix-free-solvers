@@ -7,7 +7,7 @@
 class Solver
 {
 private:
-    // Varialbes
+    // Variables
     double mTol;
     int mMaxIter;
 
@@ -16,9 +16,12 @@ protected:
     void SetmTol(const double &tol);
     void SetmMaxIter(const int &iter);
     double GetmTol() const;
-    double GetmMaxIter() const;
+    int GetmMaxIter() const;
 
 public:
+    // Destructor
+    virtual ~Solver() = default;
+
     // Methods
     virtual Eigen::VectorXd Solve(
         const LinearOperator &A,

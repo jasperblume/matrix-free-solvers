@@ -82,3 +82,19 @@ TEST(LinearOperator2DTest, SineModeIsEigenvector)
 
     EXPECT_LT((A.ComputeMatVectProduct(s) - lambda * s).norm(), 1e-10 * lambda * s.norm());
 }
+
+// On a grid one point wide, both x neighbours are boundary points: the stencil
+// must not read the next row instead (regression test)
+TEST(LinearOperator2DTest, HandlesGridsOnePointWide)
+{
+    const Grid2D grid(1, 5, 1.0, 3.0); // hx = 0.5, hy = 0.5
+    const LinearOperator2D A(grid);
+    Eigen::VectorXd e = Eigen::VectorXd::Zero(grid.GetNumberOfUnknowns());
+    e(grid.GetIndex(0, 2)) = 1.0;
+    const Eigen::VectorXd Ae = A.ComputeMatVectProduct(e);
+
+    EXPECT_DOUBLE_EQ(Ae(grid.GetIndex(0, 2)), 2.0 / 0.25 + 2.0 / 0.25);
+    EXPECT_DOUBLE_EQ(Ae(grid.GetIndex(0, 1)), -1.0 / 0.25);
+    EXPECT_DOUBLE_EQ(Ae(grid.GetIndex(0, 3)), -1.0 / 0.25);
+    EXPECT_DOUBLE_EQ(Ae(grid.GetIndex(0, 0)), 0.0);
+}

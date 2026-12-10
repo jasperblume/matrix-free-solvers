@@ -7,7 +7,7 @@ class Preconditioner
 {
 public:
     // Destructor
-    ~Preconditioner() = default;
+    virtual ~Preconditioner() = default;
 
     // Methods
     virtual Eigen::VectorXd ApplyPrecond(const Eigen::VectorXd &r) const = 0;

@@ -18,27 +18,27 @@ SolverPCG::SolverPCG(const double &tol, const int &iter, const Preconditioner &p
 // ***** Methods *****
 // *******************
 
-// Iterative preconditined conjugate gradient algorith to approximate u
+// Iterative preconditioned conjugate gradient algorithm to approximate u
 Eigen::VectorXd SolverPCG::Solve(const LinearOperator &A, const Eigen::VectorXd &f) const
 {
     int maxIter = GetmMaxIter();
     double tol = GetmTol();
-    int unkowns = f.size();
+    int unknowns = f.size();
     const Preconditioner &precond = mPrecond;
 
-    Eigen::VectorXd u_old = Eigen::VectorXd::Zero(unkowns);
-    Eigen::VectorXd u_new = Eigen::VectorXd::Zero(unkowns);
+    Eigen::VectorXd u_old = Eigen::VectorXd::Zero(unknowns);
+    Eigen::VectorXd u_new = Eigen::VectorXd::Zero(unknowns);
 
     Eigen::VectorXd res_old = f - A.ComputeMatVectProduct(u_old);
-    Eigen::VectorXd res_new = Eigen::VectorXd::Zero(unkowns);
+    Eigen::VectorXd res_new = Eigen::VectorXd::Zero(unknowns);
 
     Eigen::VectorXd z_old = precond.ApplyPrecond(res_old);
-    Eigen::VectorXd z_new = Eigen::VectorXd::Zero(unkowns);
+    Eigen::VectorXd z_new = Eigen::VectorXd::Zero(unknowns);
 
     Eigen::VectorXd dir_old = z_old;
-    Eigen::VectorXd dir_new = Eigen::VectorXd::Zero(unkowns);
+    Eigen::VectorXd dir_new = Eigen::VectorXd::Zero(unknowns);
 
-    Eigen::VectorXd y = Eigen::VectorXd::Zero(unkowns);
+    Eigen::VectorXd y = Eigen::VectorXd::Zero(unknowns);
 
     double alpha = 0;
     double beta = 0;
@@ -61,7 +61,7 @@ Eigen::VectorXd SolverPCG::Solve(const LinearOperator &A, const Eigen::VectorXd 
         beta = res_new.dot(z_new) / res_old.dot(z_old);
         dir_new = z_new + beta * dir_old;
 
-        err = z_new.norm() / f.norm();
+        err = res_new.norm() / f.norm();
 
         u_old = u_new;
         res_old = res_new;

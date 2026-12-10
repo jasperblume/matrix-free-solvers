@@ -17,23 +17,23 @@ SolverCG::SolverCG(const double &tol, const int &iter)
 // ***** Methods *****
 // *******************
 
-// Iterative conjugate gradient algorith to approximate u
+// Iterative conjugate gradient algorithm to approximate u
 Eigen::VectorXd SolverCG::Solve(const LinearOperator &A, const Eigen::VectorXd &f) const
 {
     int maxIter = GetmMaxIter();
     double tol = GetmTol();
-    int unkowns = f.size();
+    int unknowns = f.size();
 
-    Eigen::VectorXd u_old = Eigen::VectorXd::Zero(unkowns);
-    Eigen::VectorXd u_new = Eigen::VectorXd::Zero(unkowns);
+    Eigen::VectorXd u_old = Eigen::VectorXd::Zero(unknowns);
+    Eigen::VectorXd u_new = Eigen::VectorXd::Zero(unknowns);
 
     Eigen::VectorXd res_old = f - A.ComputeMatVectProduct(u_old);
-    Eigen::VectorXd res_new = Eigen::VectorXd::Zero(unkowns);
+    Eigen::VectorXd res_new = Eigen::VectorXd::Zero(unknowns);
 
     Eigen::VectorXd dir_old = res_old;
-    Eigen::VectorXd dir_new = Eigen::VectorXd::Zero(unkowns);
+    Eigen::VectorXd dir_new = Eigen::VectorXd::Zero(unknowns);
 
-    Eigen::VectorXd y = Eigen::VectorXd::Zero(unkowns);
+    Eigen::VectorXd y = Eigen::VectorXd::Zero(unknowns);
 
     double alpha = 0;
     double beta = 0;

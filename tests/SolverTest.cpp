@@ -4,6 +4,7 @@
 #include "Poisson/Poisson2D.hpp"
 #include "Preconditioner/Jacobi.hpp"
 #include "Solver/SolverCG.hpp"
+#include "Solver/SolverPCG.hpp"
 
 #include <gtest/gtest.h>
 #include <vector>
@@ -56,4 +57,21 @@ TEST(JacobiTest, ScalesByInverseDiagonal)
     EXPECT_DOUBLE_EQ(z(0), 4.0);
     EXPECT_DOUBLE_EQ(z(1), 2.0);
     EXPECT_DOUBLE_EQ(z(2), 1.0);
+}
+
+// PCG stops on the relative residual ||f - A u|| / ||f||, like CG. Stopping on the
+// preconditioned residual instead ended Jacobi-PCG about 4 / h^2 times too early
+// (regression test)
+TEST(SolverPCGTest, ReachesRequestedRelativeResidual)
+{
+    const Grid2D grid(31, 31, 1.0, 1.0);
+    const LinearOperator2D A(grid);
+    const Eigen::VectorXd f = Eigen::VectorXd::Random(grid.GetNumberOfUnknowns());
+    const double inverseDiagonal = 1.0 / (2.0 / (grid.GetHx() * grid.GetHx()) + 2.0 / (grid.GetHy() * grid.GetHy()));
+    const Jacobi jacobi(Eigen::VectorXd::Constant(grid.GetNumberOfUnknowns(), inverseDiagonal));
+    const double tolerance = 1e-8;
+    SolverPCG solver(tolerance, 1000, jacobi);
+
+    const Eigen::VectorXd u = solver.Solve(A, f);
+    EXPECT_LT((f - A.ComputeMatVectProduct(u)).norm() / f.norm(), 1.1 * tolerance);
 }

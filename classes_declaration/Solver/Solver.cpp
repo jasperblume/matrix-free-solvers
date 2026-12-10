@@ -23,7 +23,7 @@ double Solver::GetmTol() const
 }
 
 // Get the value of the maximum number of iterations private variable
-double Solver::GetmMaxIter() const
+int Solver::GetmMaxIter() const
 {
     return mMaxIter;
 }
