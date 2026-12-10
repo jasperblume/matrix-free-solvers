@@ -5,7 +5,7 @@
 *CMakeCache.txt
 Makefile
 cmake_install.cmake
-cmake-build-debug/
+cmake-build-*/
 build/
 
 # macOS
@@ -13,3 +13,7 @@ build/
 
 # Cache
 .cache/
+
+# IDE settings
+.idea/
+.vscode/

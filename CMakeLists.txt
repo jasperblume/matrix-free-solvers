@@ -1,36 +1,55 @@
-
-# Initialize project
 cmake_minimum_required(VERSION 3.20)
-project(Project_matrix_free)
+project(MatrixFreeSolvers
+    VERSION 1.0
+    DESCRIPTION "Matrix-free CG and PCG solvers for the 2D Poisson equation"
+    LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-# Download Eigen without adding its CMake project
 include(FetchContent)
 
-# Allow legacy FetchContent_Populate usage
-if(POLICY CMP0169)
-    cmake_policy(SET CMP0169 OLD)
+# *************
+# *** Eigen ***
+# *************
+
+# Use an installed Eigen if there is one, otherwise download 3.4.0 at
+# configure time. Only the headers are needed: SOURCE_SUBDIR points to a
+# folder without a CMakeLists.txt, so Eigen's own CMake project (and its
+# test suite) is not added to the build.
+find_package(Eigen3 3.3 QUIET NO_MODULE)
+if(NOT TARGET Eigen3::Eigen)
+    message(STATUS "Eigen not found on the system: downloading Eigen 3.4.0")
+    FetchContent_Declare(
+        Eigen
+        GIT_REPOSITORY https://gitlab.com/libeigen/eigen.git
+        GIT_TAG 3.4.0
+        GIT_SHALLOW TRUE
+        GIT_PROGRESS TRUE
+        SOURCE_SUBDIR do-not-add-to-build)
+    FetchContent_MakeAvailable(Eigen)
+    add_library(Eigen3::Eigen INTERFACE IMPORTED)
+    target_include_directories(Eigen3::Eigen INTERFACE ${eigen_SOURCE_DIR})
 endif()
 
-FetchContent_Declare(
-    Eigen
-    GIT_REPOSITORY https://gitlab.com/libeigen/eigen.git
-    GIT_TAG 3.4.0
-    GIT_SHALLOW TRUE
-    GIT_PROGRESS TRUE
-)
+# ****************
+# *** Warnings ***
+# ****************
 
-FetchContent_GetProperties(Eigen)
-
-if(NOT eigen_POPULATED)
-    FetchContent_Populate(Eigen)
+# Applied target by target to our own code, never to Eigen or GoogleTest.
+if(MSVC)
+    set(MFS_WARNINGS /W4)
+else()
+    set(MFS_WARNINGS -Wall -Wextra -Wpedantic)
 endif()
 
-# Create executable
-add_executable(main
-    main.cpp
+# ***************
+# *** Library ***
+# ***************
+
+# All classes, shared by the executable and the tests.
+add_library(matrix_free_solvers STATIC
     classes_declaration/Grid/Grid.cpp
     classes_declaration/Grid/Grid2D.cpp
     classes_declaration/Grid/Grid3D.cpp
@@ -47,12 +66,16 @@ add_executable(main
     classes_declaration/Solver/SolverCG.cpp
     classes_declaration/Solver/SolverPCG.cpp
 )
-
-# Include directories
-target_include_directories(main SYSTEM PRIVATE
-    ${eigen_SOURCE_DIR}
-)
-
-target_include_directories(main PRIVATE
+target_include_directories(matrix_free_solvers PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/classes_declaration
 )
+target_link_libraries(matrix_free_solvers PUBLIC Eigen3::Eigen)
+target_compile_options(matrix_free_solvers PRIVATE ${MFS_WARNINGS})
+
+# ******************
+# *** Executable ***
+# ******************
+
+add_executable(main main.cpp)
+target_link_libraries(main PRIVATE matrix_free_solvers)
+target_compile_options(main PRIVATE ${MFS_WARNINGS})
