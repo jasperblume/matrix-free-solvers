@@ -15,7 +15,7 @@ LinearOperator2D::LinearOperator2D(const Grid2D &grid)
 // ***** Methods *****
 // *******************
 
-// Approximate v ≈ -Δx with a stencil
+// Apply the 5-point stencil: A u approximates -Laplacian(u)
 Eigen::VectorXd LinearOperator2D::ComputeMatVectProduct(const Eigen::VectorXd &u) const
 {
     double Hx2 = pow(mgrid.GetHx(), 2);

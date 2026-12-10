@@ -43,6 +43,7 @@
 #include <string>
 #include <vector>
 
+/// Input file read when none is given on the command line; CMake points it to input/solve.txt of the source tree.
 #ifndef MFS_DEFAULT_INPUT
 #define MFS_DEFAULT_INPUT "input/solve.txt"
 #endif
@@ -148,8 +149,14 @@ DiscreteProblem MakeDiscreteProblem(const std::string &name, const Grid2D &grid)
     return {problem.GetRightHandSide(), problem.GetExactSolution()};
 }
 
-/// Builds the preconditioner, then solves A u = f and times both steps together.
-/// \param preconditioner `none` (plain CG), `jacobi` or `multigrid`.
+/**
+ * \brief Builds the preconditioner, then solves A u = f, and times both steps together.
+ * \param preconditioner `none` (plain CG), `jacobi` or `multigrid`.
+ * \param settings Tolerance, iteration limit and multigrid smoother of the run.
+ * \param grid Grid of the problem, for multigrid.
+ * \param A Operator of the problem.
+ * \param f Right-hand side.
+ */
 SolveResult TimedSolve(const std::string &preconditioner, const Settings &settings, const Grid2D &grid,
                        const LinearOperator2D &A, const Eigen::VectorXd &f)
 {
