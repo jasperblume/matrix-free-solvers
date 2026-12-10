@@ -122,3 +122,31 @@ if(BUILD_TESTING)
     include(GoogleTest)
     gtest_discover_tests(unit_tests DISCOVERY_MODE PRE_TEST)
 endif()
+
+# *********************
+# *** Documentation ***
+# *********************
+
+# 'cmake --build <build dir> --target doc' writes <build dir>/doc/html/index.html.
+# Formulas are rendered by MathJax in the browser, so LaTeX is not needed;
+# class diagrams are drawn by Graphviz (dot) when it is installed.
+find_package(Doxygen OPTIONAL_COMPONENTS dot)
+if(DOXYGEN_FOUND)
+    set(DOXYGEN_PROJECT_NAME "Matrix-free solvers")
+    set(DOXYGEN_PROJECT_BRIEF "${PROJECT_DESCRIPTION}")
+    set(DOXYGEN_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/doc)
+    set(DOXYGEN_USE_MDFILE_AS_MAINPAGE ${CMAKE_CURRENT_SOURCE_DIR}/README.md)
+    set(DOXYGEN_EXTRACT_ALL YES)
+    set(DOXYGEN_EXTRACT_PRIVATE YES)
+    set(DOXYGEN_EXTRACT_STATIC YES)
+    set(DOXYGEN_USE_MATHJAX YES)
+    set(DOXYGEN_GENERATE_TREEVIEW YES)
+    set(DOXYGEN_UML_LOOK YES)
+    doxygen_add_docs(doc
+        ${CMAKE_CURRENT_SOURCE_DIR}/README.md
+        ${CMAKE_CURRENT_SOURCE_DIR}/main.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/classes_declaration
+        COMMENT "Generating API documentation with Doxygen")
+else()
+    message(STATUS "Doxygen not found: the 'doc' target is not available")
+endif()
