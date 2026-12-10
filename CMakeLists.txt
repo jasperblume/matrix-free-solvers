@@ -57,6 +57,8 @@ add_library(matrix_free_solvers STATIC
     classes_declaration/LinearOperator/LinearOperator2D.cpp
 
     classes_declaration/Preconditioner/Jacobi.cpp
+    classes_declaration/Preconditioner/MultiGrid.cpp
+    classes_declaration/Preconditioner/MultiGrid2D.cpp
 
     classes_declaration/Poisson/Poisson.cpp
     classes_declaration/Poisson/Poisson2D.cpp
