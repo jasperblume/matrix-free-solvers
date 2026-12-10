@@ -1,0 +1,45 @@
+# Input file of the matrix-free Poisson solver (run: main input/solve.txt).
+# One "key = value" per line; everything after '#' is a comment.
+# A key that is left out takes the default given in brackets.
+
+# Run mode [solve]
+#   solve : one solve on the grid below, reporting iterations, time and error
+#   study : CG, Jacobi-PCG and multigrid-PCG on every size of study_sizes
+mode = solve
+
+# Domain [0, Lx] x [0, Ly]   [1.0, 1.0]
+Lx = 1.0
+Ly = 1.0
+
+# Interior grid points per direction   [127, Ny = Nx]
+# Multigrid needs sizes that halve down to a small grid: 2^k - 1, e.g. 63, 127, 255.
+Nx = 127
+Ny = 127
+
+# Test problem   [sine]
+#   sine       : u = sin(pi x / Lx) sin(pi y / Ly), the validation case of the statement
+#   two-modes  : u = sin(pi x / Lx) sin(pi y / Ly) + 0.5 sin(2 pi x / Lx) sin(3 pi y / Ly)
+#   polynomial : u = x (Lx - x) y (Ly - y), which the 5-point stencil reproduces exactly
+#   random     : random right-hand side (fixed seed), no exact solution
+problem = sine
+
+# Solver: cg or pcg   [pcg]
+solver = pcg
+# Preconditioner of pcg: jacobi or multigrid   [multigrid]
+preconditioner = multigrid
+
+# Stop when ||f - A u|| / ||f|| <= tolerance   [1e-10]
+tolerance = 1e-10
+# ... or after this many iterations   [10000]
+max_iterations = 10000
+
+# Multigrid smoother: damped Jacobi sweeps before and after each coarse-grid
+# correction   [2], and the damping factor omega, in (0, 1]   [0.8]
+smoothing_steps = 2
+smoothing_weight = 0.8
+
+# Study mode: grid sizes n, each solved on an n x n grid   [15 31 63 127 255]
+study_sizes = 15 31 63 127 255
+
+# Solve mode: write "x y u_h u_exact" to this file, for gnuplot   [empty: no file]
+output_file =

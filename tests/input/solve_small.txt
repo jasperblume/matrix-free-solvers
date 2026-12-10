@@ -1,0 +1,5 @@
+# Small solve, run by ctest
+mode = solve
+Nx = 31
+problem = polynomial
+output_file = solve_small_solution.dat

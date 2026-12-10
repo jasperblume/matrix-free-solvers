@@ -1,0 +1,9 @@
+# Grid-independence study (run: main input/study.txt): iterations and time of
+# CG, Jacobi-PCG and multigrid-PCG on n x n grids. Best built in Release.
+# A random right-hand side excites every eigenvector of A; with the sine
+# problem CG would converge in a single iteration. Add 511 or 1023 to
+# study_sizes for larger grids (CG then takes a while). Keys: input/solve.txt.
+mode = study
+problem = random
+study_sizes = 15 31 63 127 255
+tolerance = 1e-10

@@ -1,0 +1,4 @@
+# Small study, run by ctest
+mode = study
+problem = random
+study_sizes = 7 15 31

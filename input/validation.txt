@@ -1,0 +1,9 @@
+# Validation against the exact solution of the statement (run: main input/validation.txt):
+# u = sin(pi x / Lx) sin(pi y / Ly). The max error must drop by about 4 each
+# time h is halved (second order). Keys: input/solve.txt.
+mode = study
+problem = sine
+Lx = 1.0
+Ly = 2.0
+study_sizes = 15 31 63 127 255
+tolerance = 1e-12

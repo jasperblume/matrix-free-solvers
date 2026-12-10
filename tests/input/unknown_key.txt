@@ -1,0 +1,3 @@
+# Misspelt key, which the program must reject (run by ctest)
+Nx = 31
+tolerence = 1e-8

@@ -81,9 +81,12 @@ target_compile_options(matrix_free_solvers PRIVATE ${MFS_WARNINGS})
 # *** Executable ***
 # ******************
 
+# One central executable, driven by an input file; without an argument it
+# reads input/solve.txt of the source tree.
 add_executable(main main.cpp)
 target_link_libraries(main PRIVATE matrix_free_solvers)
 target_compile_options(main PRIVATE ${MFS_WARNINGS})
+target_compile_definitions(main PRIVATE MFS_DEFAULT_INPUT="${CMAKE_CURRENT_SOURCE_DIR}/input/solve.txt")
 
 # *************
 # *** Tests ***
@@ -121,6 +124,14 @@ if(BUILD_TESTING)
     # build never fails because the test executable cannot start.
     include(GoogleTest)
     gtest_discover_tests(unit_tests DISCOVERY_MODE PRE_TEST)
+
+    # The executable itself, on small input files
+    add_test(NAME main_solve COMMAND main ${CMAKE_CURRENT_SOURCE_DIR}/tests/input/solve_small.txt)
+    set_tests_properties(main_solve PROPERTIES PASS_REGULAR_EXPRESSION "Converged in")
+    add_test(NAME main_study COMMAND main ${CMAKE_CURRENT_SOURCE_DIR}/tests/input/study_small.txt)
+    set_tests_properties(main_study PROPERTIES PASS_REGULAR_EXPRESSION "MG-PCG")
+    add_test(NAME main_rejects_unknown_key COMMAND main ${CMAKE_CURRENT_SOURCE_DIR}/tests/input/unknown_key.txt)
+    set_tests_properties(main_rejects_unknown_key PROPERTIES PASS_REGULAR_EXPRESSION "unknown key 'tolerence'")
 endif()
 
 # *********************
