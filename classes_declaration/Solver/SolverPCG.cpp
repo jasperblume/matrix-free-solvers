@@ -1,7 +1,5 @@
 #include "SolverPCG.hpp"
 
-#include <iostream>
-
 // *******************
 // *** Constructor ***
 // *******************
@@ -19,7 +17,7 @@ SolverPCG::SolverPCG(const double &tol, const int &iter, const Preconditioner &p
 // *******************
 
 // Iterative preconditioned conjugate gradient algorithm to approximate u
-Eigen::VectorXd SolverPCG::Solve(const LinearOperator &A, const Eigen::VectorXd &f) const
+Eigen::VectorXd SolverPCG::Solve(const LinearOperator &A, const Eigen::VectorXd &f)
 {
     int maxIter = GetmMaxIter();
     double tol = GetmTol();
@@ -27,6 +25,14 @@ Eigen::VectorXd SolverPCG::Solve(const LinearOperator &A, const Eigen::VectorXd 
     const Preconditioner &precond = mPrecond;
 
     Eigen::VectorXd u_old = Eigen::VectorXd::Zero(unknowns);
+
+    // f = 0 has the solution u = 0; dividing by ||f|| below would give NaN
+    if (f.norm() == 0.0)
+    {
+        RecordResult(0, 0.0);
+        return u_old;
+    }
+
     Eigen::VectorXd u_new = Eigen::VectorXd::Zero(unknowns);
 
     Eigen::VectorXd res_old = f - A.ComputeMatVectProduct(u_old);
@@ -70,6 +76,6 @@ Eigen::VectorXd SolverPCG::Solve(const LinearOperator &A, const Eigen::VectorXd 
 
         i++;
     }
-    std::cout << "i (Jacobi): " << i << std::endl;
+    RecordResult(i, err);
     return u_old;
 }

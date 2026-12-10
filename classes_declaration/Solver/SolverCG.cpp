@@ -1,7 +1,5 @@
 #include "SolverCG.hpp"
 
-#include <iostream>
-
 // *******************
 // *** Constructor ***
 // *******************
@@ -18,13 +16,21 @@ SolverCG::SolverCG(const double &tol, const int &iter)
 // *******************
 
 // Iterative conjugate gradient algorithm to approximate u
-Eigen::VectorXd SolverCG::Solve(const LinearOperator &A, const Eigen::VectorXd &f) const
+Eigen::VectorXd SolverCG::Solve(const LinearOperator &A, const Eigen::VectorXd &f)
 {
     int maxIter = GetmMaxIter();
     double tol = GetmTol();
     int unknowns = f.size();
 
     Eigen::VectorXd u_old = Eigen::VectorXd::Zero(unknowns);
+
+    // f = 0 has the solution u = 0; dividing by ||f|| below would give NaN
+    if (f.norm() == 0.0)
+    {
+        RecordResult(0, 0.0);
+        return u_old;
+    }
+
     Eigen::VectorXd u_new = Eigen::VectorXd::Zero(unknowns);
 
     Eigen::VectorXd res_old = f - A.ComputeMatVectProduct(u_old);
@@ -54,7 +60,6 @@ Eigen::VectorXd SolverCG::Solve(const LinearOperator &A, const Eigen::VectorXd &
         dir_new = res_new + beta * dir_old;
 
         err = res_new.norm() / f.norm();
-        // err = res_new.norm();
 
         u_old = u_new;
         res_old = res_new;
@@ -62,7 +67,6 @@ Eigen::VectorXd SolverCG::Solve(const LinearOperator &A, const Eigen::VectorXd &
 
         i++;
     }
-    std::cout << "i : " << i << std::endl;
-    // std::cout << "err : " << err << std::endl;
+    RecordResult(i, err);
     return u_old;
 }

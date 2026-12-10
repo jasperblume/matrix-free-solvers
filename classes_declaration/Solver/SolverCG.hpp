@@ -10,7 +10,7 @@ public:
     SolverCG(const double &tol, const int &iter);
 
     // Methods
-    Eigen::VectorXd Solve(const LinearOperator &A, const Eigen::VectorXd &f) const override;
+    Eigen::VectorXd Solve(const LinearOperator &A, const Eigen::VectorXd &f) override;
 };
 
 #endif
