@@ -63,10 +63,13 @@ add_library(matrix_free_solvers STATIC
     classes_declaration/Poisson/Poisson.cpp
     classes_declaration/Poisson/Poisson2D.cpp
     classes_declaration/Poisson/Poisson3D.cpp
+    classes_declaration/Poisson/ManufacturedSolution.cpp
 
     classes_declaration/Solver/Solver.cpp
     classes_declaration/Solver/SolverCG.cpp
     classes_declaration/Solver/SolverPCG.cpp
+
+    classes_declaration/Input/InputReader.cpp
 )
 target_include_directories(matrix_free_solvers PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/classes_declaration
