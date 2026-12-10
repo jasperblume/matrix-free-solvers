@@ -20,12 +20,7 @@ MultiGrid2D::MultiGrid2D(const Grid2D &fineGrid, int smoothingSteps, double smoo
     for (const auto &grid : mGrids)
     {
         mOperators.push_back(std::make_unique<LinearOperator2D>(*grid));
-
-        // Analytic diagonal of the 5-point stencil, the same at every point
-        const double hx = grid->GetHx();
-        const double hy = grid->GetHy();
-        const double diagonal = 2.0 / (hx * hx) + 2.0 / (hy * hy);
-        AddLevel(*mOperators.back(), Eigen::VectorXd::Constant(grid->GetNumberOfUnknowns(), 1.0 / diagonal));
+        AddLevel(*mOperators.back());
     }
 
     FactorizeCoarsestLevel();

@@ -74,10 +74,11 @@ protected:
     // Methods
     /**
      * \brief Registers the next level, finest first.
+     *
+     * The smoother uses the analytic diagonal of A, LinearOperator::GetDiagonal().
      * \param A Operator of the level. The derived class owns it and keeps it alive.
-     * \param inverseDiagonal Entrywise inverse of the diagonal of A, used by the smoother.
      */
-    void AddLevel(const LinearOperator &A, const Eigen::VectorXd &inverseDiagonal);
+    void AddLevel(const LinearOperator &A);
 
     /**
      * \brief Assembles the operator of the last registered level and computes its Cholesky factorization.

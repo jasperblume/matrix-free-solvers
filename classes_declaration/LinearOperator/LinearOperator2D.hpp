@@ -16,6 +16,7 @@ public:
 
     // Methods
     Eigen::VectorXd ComputeMatVectProduct(const Eigen::VectorXd &u) const override;
+    Eigen::VectorXd GetDiagonal() const override;
 };
 
 #endif

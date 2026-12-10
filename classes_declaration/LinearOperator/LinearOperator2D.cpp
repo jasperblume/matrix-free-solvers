@@ -51,3 +51,11 @@ Eigen::VectorXd LinearOperator2D::ComputeMatVectProduct(const Eigen::VectorXd &u
 
     return Approx;
 }
+
+// Analytic diagonal of the 5-point stencil, the same at every point
+Eigen::VectorXd LinearOperator2D::GetDiagonal() const
+{
+    double Hx2 = pow(mgrid.GetHx(), 2);
+    double Hy2 = pow(mgrid.GetHy(), 2);
+    return Eigen::VectorXd::Constant(mgrid.GetNumberOfUnknowns(), (2.0 / Hx2) + (2.0 / Hy2));
+}

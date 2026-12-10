@@ -10,6 +10,12 @@ Jacobi::Jacobi(const Eigen::VectorXd &invdiagA)
 {
 }
 
+// Constructor from the operator, using its analytic diagonal
+Jacobi::Jacobi(const LinearOperator &A)
+    : mInvDiag(A.GetDiagonal().cwiseInverse())
+{
+}
+
 // *******************
 // ***** Methods *****
 // *******************

@@ -12,16 +12,6 @@
 #include <stdexcept>
 #include <vector>
 
-namespace
-{
-// Jacobi preconditioner of the 5-point Laplacian, whose diagonal is the constant 2 / hx^2 + 2 / hy^2
-Jacobi MakeJacobi(const Grid2D &grid)
-{
-    const double diagonal = 2.0 / (grid.GetHx() * grid.GetHx()) + 2.0 / (grid.GetHy() * grid.GetHy());
-    return Jacobi(Eigen::VectorXd::Constant(grid.GetNumberOfUnknowns(), 1.0 / diagonal));
-}
-} // namespace
-
 // The polynomial problem has no discretization error, so CG must reproduce u up to the solver tolerance
 TEST(SolverCGTest, SolvesPolynomialProblemExactly)
 {
@@ -80,8 +70,7 @@ TEST(SolverPCGTest, ReachesRequestedRelativeResidual)
     const Grid2D grid(31, 31, 1.0, 1.0);
     const LinearOperator2D A(grid);
     const Eigen::VectorXd f = Eigen::VectorXd::Random(grid.GetNumberOfUnknowns());
-    const double inverseDiagonal = 1.0 / (2.0 / (grid.GetHx() * grid.GetHx()) + 2.0 / (grid.GetHy() * grid.GetHy()));
-    const Jacobi jacobi(Eigen::VectorXd::Constant(grid.GetNumberOfUnknowns(), inverseDiagonal));
+    const Jacobi jacobi(A);
     const double tolerance = 1e-8;
     SolverPCG solver(tolerance, 1000, jacobi);
 
@@ -134,7 +123,7 @@ TEST(SolverPCGTest, ConstantJacobiMatchesCG)
     const Grid2D grid(31, 31, 1.0, 1.0);
     const LinearOperator2D A(grid);
     const Eigen::VectorXd f = Eigen::VectorXd::Random(grid.GetNumberOfUnknowns());
-    const Jacobi jacobi = MakeJacobi(grid);
+    const Jacobi jacobi(A);
     SolverCG cg(1e-10, 1000);
     SolverPCG pcg(1e-10, 1000, jacobi);
     cg.Solve(A, f);
@@ -155,7 +144,7 @@ TEST(SolverPCGTest, MultigridIterationsAreGridIndependent)
         const LinearOperator2D A(grid);
         const Eigen::VectorXd f = Eigen::VectorXd::Random(grid.GetNumberOfUnknowns());
         const MultiGrid2D multigrid(grid);
-        const Jacobi jacobi = MakeJacobi(grid);
+        const Jacobi jacobi(A);
         SolverPCG multigridSolver(1e-10, 1000, multigrid);
         SolverPCG jacobiSolver(1e-10, 10000, jacobi);
 
@@ -173,4 +162,14 @@ TEST(SolverPCGTest, MultigridIterationsAreGridIndependent)
         EXPECT_GT(jacobiIterations[k], 1.7 * jacobiIterations[k - 1]);
     }
     EXPECT_LE(multigridIterations.back(), 12);
+}
+
+// Jacobi built from the operator uses its analytic diagonal
+TEST(JacobiTest, UsesTheOperatorDiagonal)
+{
+    const Grid2D grid(7, 5, 1.0, 1.5);
+    const LinearOperator2D A(grid);
+    const Jacobi jacobi(A);
+    const Eigen::VectorXd r = Eigen::VectorXd::Random(grid.GetNumberOfUnknowns());
+    EXPECT_LT((jacobi.ApplyPrecond(r) - r.cwiseQuotient(A.GetDiagonal())).norm(), 1e-15 * r.norm());
 }

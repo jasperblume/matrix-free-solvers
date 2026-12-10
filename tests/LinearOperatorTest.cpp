@@ -98,3 +98,18 @@ TEST(LinearOperator2DTest, HandlesGridsOnePointWide)
     EXPECT_DOUBLE_EQ(Ae(grid.GetIndex(0, 3)), -1.0 / 0.25);
     EXPECT_DOUBLE_EQ(Ae(grid.GetIndex(0, 0)), 0.0);
 }
+
+// The analytic diagonal is e_k^T A e_k
+TEST(LinearOperator2DTest, DiagonalMatchesTheStencil)
+{
+    const Grid2D grid(5, 4, 1.0, 2.0);
+    const LinearOperator2D A(grid);
+    const Eigen::VectorXd diagonal = A.GetDiagonal();
+    ASSERT_EQ(diagonal.size(), grid.GetNumberOfUnknowns());
+    for (int k = 0; k < grid.GetNumberOfUnknowns(); k++)
+    {
+        Eigen::VectorXd e = Eigen::VectorXd::Zero(grid.GetNumberOfUnknowns());
+        e(k) = 1.0;
+        EXPECT_NEAR(diagonal(k), A.ComputeMatVectProduct(e)(k), 1e-12 * diagonal(k));
+    }
+}

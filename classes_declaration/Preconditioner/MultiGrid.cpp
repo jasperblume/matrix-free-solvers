@@ -51,11 +51,11 @@ double MultiGrid::GetSmoothingWeight() const
     return mSmoothingWeight;
 }
 
-// Register the operator and inverse diagonal of the next coarser level
-void MultiGrid::AddLevel(const LinearOperator &A, const Eigen::VectorXd &inverseDiagonal)
+// Register the operator of the next coarser level and store its inverse diagonal
+void MultiGrid::AddLevel(const LinearOperator &A)
 {
     mOperators.push_back(&A);
-    mInverseDiagonals.push_back(inverseDiagonal);
+    mInverseDiagonals.push_back(A.GetDiagonal().cwiseInverse());
 }
 
 // Assemble the coarsest operator from its action on unit vectors, then factorize it
