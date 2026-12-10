@@ -1,0 +1,12 @@
+# Code style of the project, matching the existing sources (Allman braces,
+# 4-space indent, no forced line wrapping).
+# CLion: Code > Reformat Code. Command line: clang-format -i <file>
+BasedOnStyle: LLVM
+IndentWidth: 4
+BreakBeforeBraces: Allman
+AccessModifierOffset: -4
+ColumnLimit: 0
+AllowShortFunctionsOnASingleLine: None
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLambdasOnASingleLine: None
+SortIncludes: Never

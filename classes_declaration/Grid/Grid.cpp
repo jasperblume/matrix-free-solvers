@@ -18,35 +18,35 @@ Grid::Grid(int Nx, int Ny, double Lx, double Ly)
 // Get the private Nx variable
 int Grid::GetNx() const
 {
-  return mNx;
+    return mNx;
 }
 
 // Get the private Ny variable
 int Grid::GetNy() const
 {
-  return mNy;
+    return mNy;
 }
 
 // Get the private Lx variable
 double Grid::GetLx() const
 {
-  return mLx;
+    return mLx;
 }
 
 // Get the private Ly variable
 double Grid::GetLy() const
 {
-  return mLy;
+    return mLy;
 }
 
 // Get the private Hx variable
 double Grid::GetHx() const
 {
-  return mHx;
+    return mHx;
 }
 
 // Get the private Hy variable
 double Grid::GetHy() const
 {
-  return mHy;
+    return mHy;
 }

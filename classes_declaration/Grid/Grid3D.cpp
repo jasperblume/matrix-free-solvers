@@ -5,9 +5,18 @@ Grid3D::Grid3D(int Nx, int Ny, int Nz, double Lx, double Ly, double Lz)
 {
 }
 
-int Grid3D::GetNz() const { return mNz; }
-double Grid3D::GetLz() const { return mLz; }
-double Grid3D::GetHz() const { return mHz; }
+int Grid3D::GetNz() const
+{
+    return mNz;
+}
+double Grid3D::GetLz() const
+{
+    return mLz;
+}
+double Grid3D::GetHz() const
+{
+    return mHz;
+}
 
 int Grid3D::GetNumberOfUnknowns() const
 {
