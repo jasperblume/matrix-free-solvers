@@ -1,54 +1,257 @@
 #include "MultiGrid2D.hpp"
 
+#include <Eigen/Cholesky>
+
+#include <iostream>
+
 // *******************
 // *** Constructor ***
 // *******************
 
-// Build the grid hierarchy, rediscretize the operator on every level, factorize the coarsest
-MultiGrid2D::MultiGrid2D(const Grid2D &fineGrid, int smoothingSteps, double smoothingWeight)
-    : MultiGrid(smoothingSteps, smoothingWeight)
+// Specific constructor
+MultiGrid2D::MultiGrid2D(int lev, int minSize, int smoothIter, Smoother &smooth, Grid2D &grid, LinearOperator2D &A)
+    : mLevels(lev),
+      mMinSize(minSize),
+      mSmoothingIter(smoothIter),
+      mSmoother(smooth),
+      mGrid(grid),
+      mA(A)
 {
-    // Coarsen while the next grid keeps at least 3 points in each direction.
-    // Grids that are one point wide are never built; the coarsest one
-    // (3 x 3 when Nx = Ny = 2^k - 1) is solved directly.
-    mGrids.push_back(std::make_unique<Grid2D>(fineGrid));
-    while (mGrids.back()->CanCoarsen() && mGrids.back()->GetNx() >= 7 && mGrids.back()->GetNy() >= 7)
-    {
-        mGrids.push_back(std::make_unique<Grid2D>(mGrids.back()->Coarsen()));
-    }
-
-    for (const auto &grid : mGrids)
-    {
-        mOperators.push_back(std::make_unique<LinearOperator2D>(*grid));
-
-        // Analytic diagonal of the 5-point stencil, the same at every point
-        const double hx = grid->GetHx();
-        const double hy = grid->GetHy();
-        const double diagonal = 2.0 / (hx * hx) + 2.0 / (hy * hy);
-        AddLevel(*mOperators.back(), Eigen::VectorXd::Constant(grid->GetNumberOfUnknowns(), 1.0 / diagonal));
-    }
-
-    FactorizeCoarsestLevel();
 }
 
 // *******************
 // ***** Methods *****
 // *******************
 
-// Get the grid of a level
-const Grid2D &MultiGrid2D::GetGrid(int level) const
+// Apply the preconditioner to the residual
+Eigen::VectorXd MultiGrid2D::ApplyPrecond(const Eigen::VectorXd &r) const
 {
-    return *mGrids.at(level);
+    int CurrentNx = mGrid.GetNx();
+    int CurrentNy = mGrid.GetNy();
+    double Lx = mGrid.GetLx();
+    double Ly = mGrid.GetLy();
+
+    Eigen::VectorXd CurrentR = r;
+
+    int i = 0;
+
+    std::vector<Eigen::VectorXd> Z_levels;
+    std::vector<Eigen::VectorXd> R_levels;
+
+    std::vector<int> Nx_levels;
+    std::vector<int> Ny_levels;
+
+    while ((i < mLevels) && (CurrentNx > mMinSize) && (CurrentNy > mMinSize))
+    {
+
+        Grid2D CurrentGrid(CurrentNx, CurrentNy, Lx, Ly);
+        LinearOperator2D CurrentA(CurrentGrid);
+
+        int newNx = (CurrentGrid.GetNx() - 1) / 2;
+        int newNy = (CurrentGrid.GetNy() - 1) / 2;
+
+        Grid2D NewGrid(newNx, newNy, Lx, Ly);
+
+        Eigen::VectorXd z = Eigen::VectorXd::Zero(CurrentGrid.GetNumberOfUnknowns());
+
+        Eigen::VectorXd new_r = Descent(z, CurrentR, CurrentGrid, NewGrid, CurrentA);
+
+        Z_levels.push_back(z);
+        R_levels.push_back(CurrentR);
+
+        Nx_levels.push_back(CurrentNx);
+        Ny_levels.push_back(CurrentNy);
+
+        CurrentNx = newNx;
+        CurrentNy = newNy;
+        CurrentR = new_r;
+
+        i++;
+    }
+
+    Grid2D CoarseGrid(CurrentNx, CurrentNy, Lx, Ly);
+    LinearOperator2D CoarseA(CoarseGrid);
+    int N = CoarseGrid.GetNumberOfUnknowns();
+
+    Eigen::VectorXd z = DirectSolve(CoarseA, CurrentR, N);
+
+    Z_levels.push_back(z);
+    R_levels.push_back(CurrentR);
+
+    Nx_levels.push_back(CurrentNx);
+    Ny_levels.push_back(CurrentNy);
+
+    for (int j = 0; j < i; j++)
+    {
+        CurrentNx = Nx_levels[i - j];
+        CurrentNy = Ny_levels[i - j];
+
+        int NewNx = Nx_levels[i - j - 1];
+        int NewNy = Ny_levels[i - j - 1];
+
+        Grid2D CurrentGrid(CurrentNx, CurrentNy, Lx, Ly);
+        Grid2D NewGrid(NewNx, NewNy, Lx, Ly);
+
+        Eigen::VectorXd &CurrentZ = Z_levels[i - j];
+        Eigen::VectorXd &NewZ = Z_levels[i - j - 1];
+
+        Eigen::VectorXd &NewR = R_levels[i - j - 1];
+
+        NewZ = Ascent(NewR, CurrentZ, NewZ, CurrentGrid, NewGrid);
+    }
+
+    return Z_levels[0];
 }
 
-// Restrict from a level to the next coarser one
-Eigen::VectorXd MultiGrid2D::Restrict(int level, const Eigen::VectorXd &fine) const
+Eigen::VectorXd MultiGrid2D::Descent(Eigen::VectorXd &z, const Eigen::VectorXd &r, Grid2D &CurrentGrid, Grid2D &NewGrid, LinearOperator2D &CurrentGridOperator) const
 {
-    return mGrids[level]->Restrict(fine);
+    z = mSmoother.Smooth(CurrentGrid, CurrentGridOperator, r, z);
+    Eigen::VectorXd res = r - CurrentGridOperator.ComputeMatVectProduct(z);
+    Eigen::VectorXd new_res = Restriction(res, CurrentGrid, NewGrid);
+    return new_res;
 }
 
-// Interpolate from the next coarser level to a level
-Eigen::VectorXd MultiGrid2D::Prolongate(int level, const Eigen::VectorXd &coarse) const
+Eigen::VectorXd MultiGrid2D::Restriction(Eigen::VectorXd &res, Grid2D &CurrentGrid, Grid2D &NewGrid) const
 {
-    return mGrids[level]->Prolongate(coarse);
+    Eigen::VectorXd res_new = Eigen::VectorXd::Zero(NewGrid.GetNumberOfUnknowns());
+    for (int j = 0; j < NewGrid.GetNy(); j++)
+    {
+        int j_old = 2 * j + 1;
+        for (int i = 0; i < NewGrid.GetNx(); i++)
+        {
+            int i_old = 2 * i + 1;
+            double v0 = res[CurrentGrid.GetIndex(i_old, j_old)];
+
+            double v_t_l = res[CurrentGrid.GetIndex(i_old - 1, j_old - 1)];
+            double v_t = res[CurrentGrid.GetIndex(i_old, j_old - 1)];
+            double v_t_r = res[CurrentGrid.GetIndex(i_old + 1, j_old - 1)];
+
+            double v_l = res[CurrentGrid.GetIndex(i_old - 1, j_old)];
+            double v_r = res[CurrentGrid.GetIndex(i_old + 1, j_old)];
+
+            double v_b_l = res[CurrentGrid.GetIndex(i_old - 1, j_old + 1)];
+            double v_b = res[CurrentGrid.GetIndex(i_old, j_old + 1)];
+            double v_b_r = res[CurrentGrid.GetIndex(i_old + 1, j_old + 1)];
+
+            res_new[NewGrid.GetIndex(i, j)] = 1.0 / 16.0 * (4 * v0 + 2 * (v_t + v_l + v_r + v_b) + (v_t_l + v_t_r + v_b_l + v_b_r));
+        }
+    }
+
+    return res_new;
+}
+
+Eigen::VectorXd MultiGrid2D::DirectSolve(LinearOperator2D &CoarseA, const Eigen::VectorXd &CoarseR, int N) const
+{
+    Eigen::MatrixXd MatA(N, N);
+
+    for (int i = 0; i < N; i++)
+    {
+        Eigen::VectorXd e = Eigen::VectorXd::Zero(N);
+        e[i] = 1.0;
+
+        MatA.col(i) = CoarseA.ComputeMatVectProduct(e);
+    }
+
+    Eigen::LDLT<Eigen::MatrixXd> solver(MatA);
+    Eigen::VectorXd z = solver.solve(CoarseR);
+
+    return z;
+}
+
+Eigen::VectorXd MultiGrid2D::Ascent(Eigen::VectorXd &NewR, Eigen::VectorXd &CurrentZ, Eigen::VectorXd &NewZ, Grid2D &CurrentGrid, Grid2D &NewGrid) const
+{
+    Eigen::VectorXd Z_interp = Prolongation(CurrentZ, CurrentGrid, NewGrid);
+
+    NewZ = NewZ + Z_interp;
+
+    LinearOperator2D NewA(NewGrid);
+    NewZ = mSmoother.Smooth(NewGrid, NewA, NewR, NewZ);
+    return NewZ;
+}
+
+Eigen::VectorXd MultiGrid2D::Prolongation(Eigen::VectorXd &z, Grid2D &CurrentGrid, Grid2D &NewGrid) const
+{
+    Eigen::VectorXd z_new = Eigen::VectorXd::Zero(NewGrid.GetNumberOfUnknowns());
+    double v0;
+    double v1;
+    double v2;
+    double v3;
+    double v4;
+
+    int Nx = NewGrid.GetNx();
+    int Ny = NewGrid.GetNx();
+
+    for (int j = 0; j < NewGrid.GetNy(); j++)
+    {
+        int old_j = (j - 1) / 2;
+        for (int i = 0; i < NewGrid.GetNx(); i++)
+        {
+            int old_i = (i - 1) / 2;
+            int k = NewGrid.GetIndex(i, j);
+
+            if (((i == 0) && (j == 0)) || ((i == (Nx - 1)) && (j == 0)) || ((i == 0) && (j == (Ny - 1))) || ((i == (Nx - 1)) && (j == (Ny - 1))))
+            {
+                v1 = z[CurrentGrid.GetIndex(old_i, old_j)];
+                z_new[k] = v1 / 4.0;
+            }
+            else if ((j == 0) || (j == (Ny - 1)))
+            {
+                if (i % 2 != 0)
+                {
+                    v1 = z[CurrentGrid.GetIndex(old_i, old_j)];
+                    z_new[k] = v1 / 2.0;
+                }
+                else
+                {
+                    v1 = z[CurrentGrid.GetIndex(old_i, old_j)];
+                    v2 = z[CurrentGrid.GetIndex(old_i + 1, old_j)];
+                    z_new[k] = (v1 + v2) / 4.0;
+                }
+            }
+            else if ((i == 0) || (i == (Nx - 1)))
+            {
+                if (j % 2 != 0)
+                {
+                    v1 = z[CurrentGrid.GetIndex(old_i, old_j)];
+                    z_new[k] = v1 / 2.0;
+                }
+                else
+                {
+                    v1 = z[CurrentGrid.GetIndex(old_i, old_j)];
+                    v2 = z[CurrentGrid.GetIndex(old_i, old_j + 1)];
+                    z_new[k] = (v1 + v2) / 4.0;
+                }
+            }
+            else
+            {
+                if ((i % 2 != 0) && (j % 2 != 0))
+                {
+                    v0 = z[CurrentGrid.GetIndex(old_i, old_j)];
+                    z_new[k] = v0;
+                }
+                else if ((i % 2 == 0) && (j % 2 == 0))
+                {
+                    v1 = z[CurrentGrid.GetIndex(old_i, old_j)];
+                    v2 = z[CurrentGrid.GetIndex(old_i + 1, old_j)];
+                    v3 = z[CurrentGrid.GetIndex(old_i, old_j + 1)];
+                    v4 = z[CurrentGrid.GetIndex(old_i + 1, old_j + 1)];
+                    z_new[k] = (v1 + v2 + v3 + v4) / 4.0;
+                }
+                else if ((i % 2 == 0) && (j % 2 != 0))
+                {
+                    v1 = z[CurrentGrid.GetIndex(old_i, old_j)];
+                    v2 = z[CurrentGrid.GetIndex(old_i + 1, old_j)];
+                    z_new[k] = (v1 + v2) / 2.0;
+                }
+                else if ((i % 2 != 0) && (j % 2 == 0))
+                {
+                    v1 = z[CurrentGrid.GetIndex(old_i, old_j)];
+                    v2 = z[CurrentGrid.GetIndex(old_i, old_j + 1)];
+                    z_new[k] = (v1 + v2) / 2.0;
+                }
+            }
+        }
+    }
+
+    return z_new;
 }

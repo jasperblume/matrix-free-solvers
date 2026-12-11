@@ -1,25 +1,14 @@
 #include "Grid.hpp"
 
-#include <stdexcept>
-
 // *******************
 // *** Constructor ***
 // *******************
 
-// Specific constructor, rejects grids without interior points or with a non-positive length
+// Specific constructor
 Grid::Grid(int Nx, int Ny, double Lx, double Ly)
     : mNx(Nx), mNy(Ny), mLx(Lx), mLy(Ly),
       mHx(Lx / (Nx + 1)), mHy(Ly / (Ny + 1))
 {
-    if (Nx < 1 || Ny < 1)
-    {
-        throw std::invalid_argument("Grid: Nx and Ny must be at least 1");
-    }
-    // Written as !(L > 0) so that NaN is rejected too
-    if (!(Lx > 0.0) || !(Ly > 0.0))
-    {
-        throw std::invalid_argument("Grid: Lx and Ly must be positive");
-    }
 }
 
 // *******************
