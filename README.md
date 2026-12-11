@@ -226,18 +226,6 @@ The reported execution times correspond to single runs and should therefore be i
 | Polynomial | 255 × 255 | 5.33261e-13 | 5.33261e-13 | 1.30094e-14 |
 | Polynomial | 511 × 511 | 4.30715e-13 | 4.30715e-13 | 2.50341e-14 |
 
-### 6.5 Discussion
-
-The results show that the multigrid preconditioner maintains a nearly constant number of iterations as the grid is refined, particularly for the polynomial test case.
-
-For this test case, the number of CG and Jacobi-PCG iterations increases from 242 to 958, whereas PCG with multigrid requires only 8 iterations across the tested grid sizes.
-
-The execution times also show the benefit of multigrid for the polynomial test case, especially on larger grids.
-
-For the sine and two-mode cases, the multigrid setup and application costs are higher than the CG and Jacobi-PCG execution times in these measurements.
-
-The sine results, where CG and Jacobi-PCG converge in one iteration for every grid size, should be interpreted with care and checked against the solver stopping criterion and the corresponding manufactured solution.
-
 ## 7. Doxygen documentation
 
 The source code is documented using Doxygen-style comments.
@@ -264,22 +252,25 @@ open docs/html/index.html
 
 Complete the following table to identify the contributions of each group member and the use of AI tools. Be precise about which parts were written, modified, reviewed or tested with AI assistance.
 
-| Task / Component | Student 1 | Student 2 | AI assistance |
+| Task / Component | Students1 | AI assistance |
 |---|---|---|---|
-| Grid and grid operations | [To complete] | [To complete] | [Yes / No – details] |
-| Poisson problem and manufactured solutions | [To complete] | [To complete] | [Yes / No – details] |
-| Matrix-free linear operator | [To complete] | [To complete] | [Yes / No – details] |
-| CG and PCG solvers | [To complete] | [To complete] | [Yes / No – details] |
-| Jacobi preconditioner | [To complete] | [To complete] | [Yes / No – details] |
-| Multigrid preconditioner | [To complete] | [To complete] | [Yes / No – details] |
-| Smoother | [To complete] | [To complete] | [Yes / No – details] |
-| Input reader and main program | [To complete] | [To complete] | [Yes / No – details] |
-| Unit tests | [To complete] | [To complete] | [Yes – assistance with test design/review] |
-| README and report | [To complete] | [To complete] | [Yes – drafting and editing assistance] |
-| Doxygen documentation | [To complete] | [To complete] | [Yes – assistance with documentation comments and setup] |
-| Benchmarking and analysis | [To complete] | [To complete] | [Yes / No – details] |
+| Grid and grid operations | Andrea and Jasper | No |
+| Poisson problem | Andrea | No |
+| Manufactured solutions | Jasper | Yes |
+| Matrix-free linear operator | Andrea | No |
+| CG and PCG solvers | Andrea | No |
+| Jacobi preconditioner | [Andrea | No |
+| Multigrid preconditioner | Andrea | No |
+| Smoother | Andrea | No |
+| Input reader and main program | Jasper | Yes |
+| Unit tests | Jasper | Yes |
+| README and report | Andrea | Yes |
+| Doxygen documentation |  Jasper | Yes |
+| Benchmarking| Andrea | No |
 
 AI tools were used as an assistance tool for parts of the project, including README preparation, test-related work and Doxygen documentation. The final implementation and the exact extent of AI-generated or AI-assisted code should be identified by the group.
+
+Note from Andrea, the classes that I coded and implemented were hand coded but I based my understanding of the math problem using AI
 
 ## 9. Limitations and perspectives
 
