@@ -56,13 +56,14 @@ add_library(matrix_free_solvers STATIC
     classes_declaration/LinearOperator/LinearOperator2D.cpp
 
     classes_declaration/Preconditioner/Jacobi.cpp
-    classes_declaration/Preconditioner/Multigrip2D.cpp
+    classes_declaration/Preconditioner/MultiGrid2D.cpp
 
     classes_declaration/Smoother/Smoother.cpp
     classes_declaration/Smoother/JacobiSmoother.cpp
 
     classes_declaration/Poisson/Poisson.cpp
     classes_declaration/Poisson/Poisson2D.cpp
+    classes_declaration/Poisson/ManufacturedSolution.cpp
 
     classes_declaration/Solver/Solver.cpp
     classes_declaration/Solver/SolverCG.cpp
