@@ -3,94 +3,123 @@
 **Programming Concepts in Scientific Computing – EPFL**  
 **Project 8 – December 2026**
 
-## 1. Project overview
+## 1. Use of AI tools
 
-The objective of this project is to solve elliptic partial differential equations using matrix-free iterative solvers.
+AI tools were used as assistance during the project for:
+- Understanding the mathematical concepts behind the numerical methods.
+- Assistance with manufactured solutions, input handling and the main program.
+- Unit test design and review.
+- Doxygen documentation and README preparation.
 
-We consider the linear system
+The classes implemented by Andrea were hand-coded. AI was used to support the understanding of the underlying mathematical concepts.
+
+## 2. Contributions
+
+| Task / Component | Contribution | AI assistance |
+|---|---|---|
+| Grid and grid operations | Andrea, Jasper | No |
+| Poisson problem | Andrea | No |
+| Manufactured solutions | Jasper | Yes |
+| Matrix-free linear operator | Andrea | No |
+| CG and PCG solvers | Andrea | No |
+| Jacobi preconditioner | Andrea | No |
+| Multigrid preconditioner | Andrea | No |
+| Smoother | Andrea | No |
+| Input reader and main program | Jasper | Yes |
+| Unit tests | Jasper | Yes |
+| README and report | Andrea | Yes |
+| Doxygen documentation | Jasper | Yes |
+| Benchmarking | Andrea | No |
+
+## 3. Contents
+
+| Section | Description |
+|---|---|
+| 1. Use of AI tools | Description of AI assistance |
+| 2. Contributions | Work distribution |
+| 4. Project overview | Problem definition and objectives |
+| 5. Implemented features and architecture | Main features and class structure |
+| 6. Compilation and execution | Dependencies, commands and input file |
+| 7. Tests | Unit tests and validation |
+| 8. Benchmark results | Iterations, execution times and errors |
+| 9. Doxygen documentation | Documentation generation |
+| 10. Limitations and perspectives | Possible improvements |
+
+## 4. Project overview
+
+The objective is to solve elliptic partial differential equations using matrix-free iterative solvers.
+
+We solve the linear system
 
 \[
 Ax=b,
 \]
 
-where the matrix \(A\) is never explicitly assembled or stored. Instead, matrix-vector products are computed directly from the discretized differential operator.
+without explicitly assembling or storing the matrix \(A\). Matrix-vector products are computed directly from the discretized operator.
 
-The problem used for validation is the two-dimensional Poisson equation:
+The problem considered is the two-dimensional Poisson equation:
 
 \[
 -\Delta u=f
 \]
 
-on a rectangular domain \(\Omega=[0,L_x]\times[0,L_y]\), with homogeneous Dirichlet boundary conditions.
+on \(\Omega=[0,L_x]\times[0,L_y]\), with homogeneous Dirichlet boundary conditions.
 
-The numerical solution is validated by comparing it with a manufactured analytical solution.
+Numerical results are validated by comparison with manufactured analytical solutions.
 
-## 2. Implemented features
+## 5. Implemented features and architecture
 
-The project includes the following features:
+The project includes:
 
-- **2D Cartesian grid:** management of grid dimensions, spacings and unknowns.
-- **Matrix-free Poisson operator:** application of the five-point finite-difference stencil without assembling the matrix.
-- **Conjugate Gradient (CG):** iterative solver for symmetric positive definite systems.
-- **Preconditioned Conjugate Gradient (PCG):** implementation supporting different preconditioners.
-- **Jacobi preconditioner:** based on the analytical inverse diagonal of the discretized operator.
-- **Geometric multigrid preconditioner:** V-cycle with rediscretized coarse operators, smoothing and a direct coarse-grid solve.
-- **Weighted Jacobi smoother:** used in the multigrid V-cycle.
-- **Manufactured solutions:** analytical solutions used to construct the right-hand side and validate the numerical results.
-- **Input file:** grid, solver and multigrid parameters can be changed without recompiling the program.
+- A 2D Cartesian grid and a matrix-free five-point Poisson operator.
+- Conjugate Gradient (CG) and Preconditioned Conjugate Gradient (PCG) solvers.
+- An analytical Jacobi preconditioner.
+- A geometric multigrid preconditioner using a V-cycle, rediscretized coarse operators, weighted Jacobi smoothing and a direct coarse-grid solve.
+- Manufactured analytical solutions for validation.
+- An input reader allowing simulation parameters to be changed without recompilation.
 
-## 3. Code architecture
-
-The code is organized into classes with separate responsibilities.
+The main classes are:
 
 | Component | Responsibility |
 |---|---|
-| `Grid` / `Grid2D` | Grid representation and grid operations |
-| `Poisson` / `Poisson2D` | Poisson problem and solution data |
-| `ManufacturedSolution` | Definition of analytical test cases |
-| `LinearOperator2D` | Matrix-free application of the discretized operator |
-| `Solver` | Common solver interface |
-| `SolverCG` | Conjugate Gradient algorithm |
-| `SolverPCG` | Preconditioned Conjugate Gradient algorithm |
-| `Preconditioner` | Common preconditioner interface |
-| `Jacobi` | Jacobi preconditioner |
-| `MultiGrid2D` | Geometric multigrid V-cycle preconditioner |
-| `Smoother` | Common smoother interface |
-| `JacobiSmoother` | Weighted Jacobi smoothing |
-| `InputReader` | Reading and checking simulation parameters |
+| `Grid` / `Grid2D` | Grid representation |
+| `Poisson` / `Poisson2D` | Poisson problem |
+| `ManufacturedSolution` | Analytical test cases |
+| `LinearOperator2D` | Matrix-free operator |
+| `Solver` / `SolverCG` / `SolverPCG` | Iterative solvers |
+| `Preconditioner` / `Jacobi` / `MultiGrid2D` | Preconditioners |
+| `Smoother` / `JacobiSmoother` | Multigrid smoothing |
+| `InputReader` | Input parameter management |
 
-The use of abstract base classes for solvers, preconditioners and smoothers allows different implementations to be used through common interfaces.
+Abstract base classes for solvers, preconditioners and smoothers allow different implementations to share common interfaces.
 
-## 4. Compilation and execution
+## 6. Compilation and execution
 
 ### Requirements
 
-- C++ compiler supporting the required C++ standard.
-- CMake.
-- Eigen library.
-- Doxygen (optional, for generating the documentation).
-- Graphviz (optional, for Doxygen class diagrams).
+- C++ compiler
+- CMake
+- Eigen
+- Doxygen (optional)
+- Graphviz (optional, for class diagrams)
 
-### Compile the project
+### Compile
 
-From the root directory of the project:
+From the project root directory:
 
 ```bash
 cmake -S . -B build
 cmake --build build -j 8
 ```
 
-### Run the program
-
-The executable reads its parameters from an input file:
+### Run
 
 ```bash
 ./build/main input.txt
 ```
 
-The program computes the solution using:
-
-1. Conjugate Gradient (CG).
+The program runs:
+1. CG.
 2. PCG with Jacobi preconditioning.
 3. PCG with multigrid preconditioning.
 
@@ -98,9 +127,7 @@ It then compares the numerical solutions with the analytical solution and report
 
 ### Input file
 
-The simulation parameters are defined in `input.txt`.
-
-Example:
+Example of `input.txt`:
 
 ```ini
 # Grid parameters
@@ -123,37 +150,32 @@ smoothing_iterations = 3
 smoother_omega = 0.6666666667
 ```
 
-The parameters are:
-
 | Parameter | Description |
 |---|---|
-| `Nx`, `Ny` | Number of interior grid points in each direction |
+| `Nx`, `Ny` | Number of interior grid points |
 | `Lx`, `Ly` | Domain dimensions |
-| `solution` | Manufactured solution to use |
-| `tolerance` | Solver convergence tolerance |
-| `max_iter` | Maximum number of solver iterations |
+| `solution` | Manufactured solution |
+| `tolerance` | Convergence tolerance |
+| `max_iter` | Maximum number of iterations |
 | `V_levels` | Number of multigrid levels |
 | `MinSize` | Minimum grid size for coarsening |
 | `smoothing_iterations` | Number of smoothing iterations |
 | `smoother_omega` | Weighted Jacobi relaxation parameter |
 
-The input file must use the exact parameter names expected by the program.
+Use the exact parameter names expected by the program.
 
-## 5. Tests
+## 7. Tests
 
-The project includes a unit test suite covering the main components and their expected behavior.
+The unit test suite covers:
 
-The tests cover:
-
-- Grid construction and grid properties.
-- Input reading, default values and invalid input.
+- Grid construction and properties.
+- Input reading, default values and invalid inputs.
 - Matrix-free operator behavior.
-- Preconditioner behavior.
-- Smoother behavior.
+- Preconditioners and smoothers.
 - Solver behavior.
 - Multigrid operations and V-cycle properties.
 
-**Current test status:** 25 unit tests passed.
+**Test status: 25 unit tests passed.**
 
 To compile and run the tests:
 
@@ -164,13 +186,11 @@ ctest --output-on-failure
 cd ..
 ```
 
-## 6. Benchmark results
+## 8. Benchmark results
 
-The three solvers were compared using different grid sizes and manufactured solutions.
+The three solvers were compared using different grid sizes and manufactured solutions. Execution times correspond to single runs and are therefore indicative.
 
-The reported execution times correspond to single runs and should therefore be interpreted as indicative measurements.
-
-### 6.1 Number of iterations
+### 8.1 Number of iterations
 
 | Solution | Grid | CG | PCG Jacobi | PCG Multigrid |
 |---|---:|---:|---:|---:|
@@ -184,7 +204,7 @@ The reported execution times correspond to single runs and should therefore be i
 | Polynomial | 255 × 255 | 488 | 488 | 8 |
 | Polynomial | 511 × 511 | 958 | 958 | 8 |
 
-### 6.2 Execution time (seconds)
+### 8.2 Execution time (seconds)
 
 | Solution | Grid | CG | PCG Jacobi | PCG Multigrid |
 |---|---:|---:|---:|---:|
@@ -198,7 +218,7 @@ The reported execution times correspond to single runs and should therefore be i
 | Polynomial | 255 × 255 | 6.7867 | 7.0642 | 1.2137 |
 | Polynomial | 511 × 511 | 53.9367 | 57.1282 | 12.3612 |
 
-### 6.3 Absolute error
+### 8.3 Absolute error
 
 | Solution | Grid | CG | PCG Jacobi | PCG Multigrid |
 |---|---:|---:|---:|---:|
@@ -212,7 +232,7 @@ The reported execution times correspond to single runs and should therefore be i
 | Polynomial | 255 × 255 | 4.55050e-12 | 4.55050e-12 | 1.11013e-13 |
 | Polynomial | 511 × 511 | 7.35086e-12 | 7.35086e-12 | 4.27249e-13 |
 
-### 6.4 Relative error
+### 8.4 Relative error
 
 | Solution | Grid | CG | PCG Jacobi | PCG Multigrid |
 |---|---:|---:|---:|---:|
@@ -226,61 +246,35 @@ The reported execution times correspond to single runs and should therefore be i
 | Polynomial | 255 × 255 | 5.33261e-13 | 5.33261e-13 | 1.30094e-14 |
 | Polynomial | 511 × 511 | 4.30715e-13 | 4.30715e-13 | 2.50341e-14 |
 
-## 7. Doxygen documentation
+### 8.5 Discussion
 
-The source code is documented using Doxygen-style comments.
+For the polynomial solution, the number of CG and Jacobi-PCG iterations increases significantly with grid size, from 242 to 958. In contrast, multigrid PCG remains at 8 iterations.
 
-To generate the documentation, first create a configuration file if one does not already exist:
+The multigrid method is also faster for the polynomial test cases, particularly on larger grids. However, its setup and application costs make it slower for the sine and two-mode cases in these measurements.
+
+The one-iteration convergence observed for the sine solution should be investigated further.
+
+## 9. Doxygen documentation
+
+The source code uses Doxygen-style comments.
+
+Generate a configuration file if needed:
 
 ```bash
 doxygen -g Doxyfile
 ```
 
-Configure the `Doxyfile` to include the source headers and generate HTML documentation. Then run:
+Configure the source directories and HTML output in `Doxyfile`, then generate the documentation:
 
 ```bash
 doxygen Doxyfile
-```
-
-The generated documentation can be opened with:
-
-```bash
 open docs/html/index.html
 ```
 
-## 8. Contributions and use of AI tools
+## 10. Limitations and perspectives
 
-Complete the following table to identify the contributions of each group member and the use of AI tools. Be precise about which parts were written, modified, reviewed or tested with AI assistance.
-
-| Task / Component | Students1 | AI assistance |
-|---|---|---|---|
-| Grid and grid operations | Andrea and Jasper | No |
-| Poisson problem | Andrea | No |
-| Manufactured solutions | Jasper | Yes |
-| Matrix-free linear operator | Andrea | No |
-| CG and PCG solvers | Andrea | No |
-| Jacobi preconditioner | [Andrea | No |
-| Multigrid preconditioner | Andrea | No |
-| Smoother | Andrea | No |
-| Input reader and main program | Jasper | Yes |
-| Unit tests | Jasper | Yes |
-| README and report | Andrea | Yes |
-| Doxygen documentation |  Jasper | Yes |
-| Benchmarking| Andrea | No |
-
-AI tools were used as an assistance tool for parts of the project, including README preparation, test-related work and Doxygen documentation. The final implementation and the exact extent of AI-generated or AI-assisted code should be identified by the group.
-
-Note from Andrea, the classes that I coded and implemented were hand coded but I based my understanding of the math problem using AI
-
-## 9. Limitations and perspectives
-
-Possible improvements and extensions include:
-
-- Repeat benchmark measurements and report average execution times.
-- Investigate the unusually low iteration counts observed for the sine solution.
-- Improve benchmark output and automatic result recording.
+- Repeat benchmark measurements and compute average execution times.
+- Investigate the one-iteration convergence observed for the sine solution.
 - Compare performance with an Eigen sparse direct solver.
 - Extend the implementation to three-dimensional Poisson problems.
-- Improve input validation and error reporting.
-- Expand the unit test suite and documentation.
-
+- Improve input validation and expand the unit test suite.
