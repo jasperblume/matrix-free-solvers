@@ -22,6 +22,7 @@ public:
     int GetNumberOfUnknowns() const;
     int GetIndex(int i, int j) const;
     Eigen::VectorXd Discretize(std::function<double(double x, double y)> &f) const;
+    int GetMaxDim() const override;
     Grid2D Coarsen() const;
 };
 

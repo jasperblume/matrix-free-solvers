@@ -43,6 +43,23 @@ Eigen::VectorXd Grid2D::Discretize(std::function<double(double x, double y)> &f)
     return v;
 }
 
+// Return the maximum dimensio
+int Grid2D::GetMaxDim() const
+{
+    if (GetNx() > GetNy())
+    {
+        return GetNx();
+    }
+    else if (GetNx() < GetNy())
+    {
+        return GetNy();
+    }
+    else
+    {
+        return GetNx();
+    }
+}
+
 //
 Grid2D Grid2D::Coarsen() const
 {

@@ -33,6 +33,8 @@ public:
     double GetLy() const;
     double GetHx() const;
     double GetHy() const;
+
+    virtual int GetMaxDim() const = 0;
 };
 
 #endif

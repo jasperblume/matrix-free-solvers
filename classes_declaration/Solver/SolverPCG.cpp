@@ -70,6 +70,6 @@ Eigen::VectorXd SolverPCG::Solve(const LinearOperator &A, const Eigen::VectorXd 
 
         i++;
     }
-    std::cout << "i (Jacobi): " << i << std::endl;
+    std::cout << "i : " << i << std::endl;
     return u_old;
 }
