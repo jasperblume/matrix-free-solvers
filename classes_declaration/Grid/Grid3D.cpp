@@ -5,9 +5,18 @@ Grid3D::Grid3D(int Nx, int Ny, int Nz, double Lx, double Ly, double Lz)
 {
 }
 
-int Grid3D::GetNz() const { return mNz; }
-double Grid3D::GetLz() const { return mLz; }
-double Grid3D::GetHz() const { return mHz; }
+int Grid3D::GetNz() const
+{
+    return mNz;
+}
+double Grid3D::GetLz() const
+{
+    return mLz;
+}
+double Grid3D::GetHz() const
+{
+    return mHz;
+}
 
 int Grid3D::GetNumberOfUnknowns() const
 {
@@ -36,10 +45,4 @@ Eigen::VectorXd Grid3D::Discretize(std::function<double(double x, double y, doub
         }
     }
     return v;
-}
-
-Grid3D Grid3D::Coarsen() const
-{
-    return Grid3D((GetNx() - 1) / 2, (GetNy() - 1) / 2, (mNz - 1) / 2,
-                  GetLx(), GetLy(), mLz);
 }
