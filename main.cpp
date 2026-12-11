@@ -1,15 +1,17 @@
 #include "classes_declaration/Grid/Grid.hpp"
 #include "classes_declaration/Grid/Grid2D.hpp"
-#include "classes_declaration/Grid/Grid3D.hpp"
 
 #include "classes_declaration/Poisson/Poisson.hpp"
 #include "classes_declaration/Poisson/Poisson2D.hpp"
-#include "classes_declaration/Poisson/Poisson3D.hpp"
 
 #include "classes_declaration/LinearOperator/LinearOperator2D.hpp"
 
 #include "classes_declaration/Preconditioner/Preconditioner.hpp"
 #include "classes_declaration/Preconditioner/Jacobi.hpp"
+#include "classes_declaration/Preconditioner/MultiGrid2D.hpp"
+
+#include "classes_declaration/Smoother/Smoother.hpp"
+#include "classes_declaration/Smoother/JacobiSmoother.hpp"
 
 #include "classes_declaration/Solver/Solver.hpp"
 #include "classes_declaration/Solver/SolverCG.hpp"
@@ -20,8 +22,11 @@
 
 void print(const Eigen::VectorXd &u_approx, const Eigen::VectorXd &u_exact);
 
-int Nx = 1000;
-int Ny = 1000;
+// int Nx = 127;
+// int Ny = 127;
+
+int Nx = 1023;
+int Ny = 1023;
 double Lx = 1;
 double Ly = 1;
 /*
@@ -76,7 +81,7 @@ int main()
     const int maxIter = 10000;
 
     Grid2D MyGrid(Nx, Ny, Lx, Ly);
-    Poisson2D MyPb(MyGrid, u3, f3);
+    Poisson2D MyPb(MyGrid, u1, f1);
     LinearOperator2D A(MyGrid);
     SolverCG MySolver1(tol, maxIter);
 
@@ -88,31 +93,46 @@ int main()
     Eigen::VectorXd InvA = Eigen::VectorXd::Constant(unknows, A_inv);
     const Jacobi &MyJacobi(InvA);
 
+    JacobiSmoother MySmoother(2. / 3., 3);
+    MultiGrid2D MyMultiGrid(4, 7, 3, MySmoother, MyGrid, A);
+
     SolverPCG MySolver2(tol, maxIter, MyJacobi);
+    SolverPCG MySolver3(tol, maxIter, MyMultiGrid);
 
     Eigen::VectorXd u_exact = MyPb.GetExactSolution();
     Eigen::VectorXd f_vect = MyPb.GetRightHandSide();
 
     Eigen::VectorXd u_approx1(unknows);
     Eigen::VectorXd u_approx2(unknows);
+    Eigen::VectorXd u_approx3(unknows);
 
+    std::cout << "CG : ";
     u_approx1 = MySolver1.Solve(A, f_vect);
+
+    std::cout << "PCG (JACOBI): ";
     u_approx2 = MySolver2.Solve(A, f_vect);
+
+    std::cout << "PCG (MULTIGRID): ";
+    u_approx3 = MySolver3.Solve(A, f_vect);
 
     // std::cout << "Solution (approx | exact) :\n";
     // print(u_approx1, u_exact);
 
     double diff1 = (u_approx1 - u_exact).norm();
     double diff2 = (u_approx2 - u_exact).norm();
+    double diff3 = (u_approx3 - u_exact).norm();
 
     double relError1 = (u_approx1 - u_exact).norm() / u_exact.norm();
     double relError2 = (u_approx2 - u_exact).norm() / u_exact.norm();
+    double relError3 = (u_approx3 - u_exact).norm() / u_exact.norm();
 
     std::cout << "Error CG: " << diff1 << std::endl;
-    std::cout << "Error PCG (Jacobi): " << diff1 << std::endl;
+    std::cout << "Error PCG (Jacobi): " << diff2 << std::endl;
+    std::cout << "Error PCG (Multigrid): " << diff3 << std::endl;
 
     std::cout << "Rel error CG: " << relError1 << std::endl;
     std::cout << "Rel error PCG (Jacobi): " << relError2 << std::endl;
+    std::cout << "Rel error PCG (Multigrid): " << relError3 << std::endl;
 
     return 0;
 }
