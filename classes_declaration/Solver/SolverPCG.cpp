@@ -61,7 +61,7 @@ Eigen::VectorXd SolverPCG::Solve(const LinearOperator &A, const Eigen::VectorXd 
         beta = res_new.dot(z_new) / res_old.dot(z_old);
         dir_new = z_new + beta * dir_old;
 
-        err = z_new.norm() / f.norm();
+        err = res_new.norm() / f.norm();
 
         u_old = u_new;
         res_old = res_new;
@@ -70,6 +70,6 @@ Eigen::VectorXd SolverPCG::Solve(const LinearOperator &A, const Eigen::VectorXd 
 
         i++;
     }
-    std::cout << "i : " << i << std::endl;
+    std::cout << "i ->" << i << std::endl;
     return u_old;
 }

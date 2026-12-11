@@ -8,6 +8,10 @@
 Grid2D::Grid2D(int Nx, int Ny, double Lx, double Ly)
     : Grid(Nx, Ny, Lx, Ly)
 {
+    if (Nx <= 0 || Ny <= 0 || Lx <= 0.0 || Ly <= 0.0)
+    {
+        throw std::invalid_argument("Invalid Grid2D dimensions or lengths");
+    }
 }
 
 // *******************
@@ -27,7 +31,7 @@ int Grid2D::GetIndex(int i, int j) const
 }
 
 // Discretize a function over the interior points of our grid
-Eigen::VectorXd Grid2D::Discretize(std::function<double(double x, double y)> &f) const
+Eigen::VectorXd Grid2D::Discretize(const std::function<double(double x, double y)> &f) const
 {
     double SpaceX = GetHx();
     double Spacey = GetHy();
@@ -60,8 +64,23 @@ int Grid2D::GetMaxDim() const
     }
 }
 
-//
-Grid2D Grid2D::Coarsen() const
+// Return either we can coarsen the grid or not
+bool Grid2D::CanCoarsen() const
 {
-    return Grid2D((GetNx() - 1) / 2, (GetNy() - 1) / 2, GetLx(), GetLy());
+    if ((GetNx() % 2 == 0))
+    {
+        return false;
+    }
+    else if ((GetNy() % 2 == 0))
+    {
+        return false;
+    }
+    else if ((GetNx() < 3) || (GetNy() < 3))
+    {
+        return false;
+    }
+    else
+    {
+        return true;
+    }
 }

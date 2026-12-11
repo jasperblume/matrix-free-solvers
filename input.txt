@@ -1,0 +1,18 @@
+# Grid parameters
+Nx = 511
+Ny = 511
+Lx = 1.0
+Ly = 1.0
+
+# Manufactured solution
+solution = polynomial
+
+# Solver parameters
+tolerance = 1e-10
+max_iter = 10000
+
+# Multigrid parameters
+V_levels = 4
+MinSize = 7
+smoothing_iterations = 3
+smoother_omega = 0.6666666667

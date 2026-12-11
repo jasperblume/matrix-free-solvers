@@ -3,6 +3,7 @@
 
 #include "classes_declaration/Poisson/Poisson.hpp"
 #include "classes_declaration/Poisson/Poisson2D.hpp"
+#include "classes_declaration/Poisson/ManufacturedSolution.hpp"
 
 #include "classes_declaration/LinearOperator/LinearOperator2D.hpp"
 
@@ -17,71 +18,83 @@
 #include "classes_declaration/Solver/SolverCG.hpp"
 #include "classes_declaration/Solver/SolverPCG.hpp"
 
+#include "classes_declaration/Input/InputReader.hpp"
+
 #include <iostream>
 #include <cmath>
+#include <stdexcept>
+#include <chrono>
 
 void print(const Eigen::VectorXd &u_approx, const Eigen::VectorXd &u_exact);
 
-// int Nx = 127;
-// int Ny = 127;
-
-int Nx = 1023;
-int Ny = 1023;
-double Lx = 1;
-double Ly = 1;
-/*
-std::function<double(double, double)> u = [](double x, double y)
+int main(int argc, char *argv[])
 {
-    return std::sin((M_PI * x) / Lx) * std::sin((M_PI * y) / Ly);
-};
+    const InputReader input(argv[1]);
+    const int Nx = input.GetInt("Nx", 255);
+    const int Ny = input.GetInt("Ny", 255);
+    const double Lx = input.GetDouble("Lx", 1.);
+    const double Ly = input.GetDouble("Ly", 1.);
 
-std::function<double(double, double)>
-    f = [](double x, double y)
-{
-    return pow(M_PI, 2) * ((1.0 / pow(Lx, 2)) + (1.0 / (pow(Ly, 2)))) * u(x, y);
-};
-*/
+    const double tol = input.GetDouble("tolerance", 1.);
+    const int maxIter = input.GetInt("max_iter", 10000);
 
-// TEST 1 : Mode sinusoïdal différent
-auto u1 = [](double x, double y)
-{
-    return sin(M_PI * x / Lx) * sin(2 * M_PI * y / Ly);
-};
+    const std::string TypeSol = input.GetString("solution", "polynomial");
 
-auto f1 = [](double x, double y)
-{
-    return M_PI * M_PI * (1.0 / (Lx * Lx) + 4.0 / (Ly * Ly)) * sin(M_PI * x / Lx) * sin(2 * M_PI * y / Ly);
-};
-
-// TEST 2 : Combinaison de deux modes
-auto u2 = [](double x, double y)
-{
-    return sin(M_PI * x / Lx) * sin(M_PI * y / Ly) + 0.5 * sin(2 * M_PI * x / Lx) * sin(3 * M_PI * y / Ly);
-};
-
-auto f2 = [](double x, double y)
-{
-    return M_PI * M_PI * (1.0 / (Lx * Lx) + 1.0 / (Ly * Ly)) * sin(M_PI * x / Lx) * sin(M_PI * y / Ly) + 0.5 * M_PI * M_PI * (4.0 / (Lx * Lx) + 9.0 / (Ly * Ly)) * sin(2 * M_PI * x / Lx) * sin(3 * M_PI * y / Ly);
-};
-
-// TEST 3 : Fonction polynomiale
-auto u3 = [](double x, double y)
-{
-    return x * (Lx - x) * y * (Ly - y);
-};
-
-auto f3 = [](double x, double y)
-{
-    return 2.0 * y * (Ly - y) + 2.0 * x * (Lx - x);
-};
-
-int main()
-{
-    const double tol = 1e-10;
-    const int maxIter = 10000;
-
+    const int Levels = input.GetInt("V_levels", 4);
+    const int MinSize = input.GetInt("MinSize", 7);
+    const int SmoothingIter = input.GetInt("smoothing_iterations", 3);
+    const double smootherOmega = input.GetDouble("smoother_omega", 2.0 / 3.0);
     Grid2D MyGrid(Nx, Ny, Lx, Ly);
-    Poisson2D MyPb(MyGrid, u1, f1);
+    try
+    {
+        if (Nx <= 0 || Ny <= 0)
+        {
+            throw std::invalid_argument("Grid dimensions must be positive.");
+        }
+        if (Nx != Ny)
+        {
+            throw std::invalid_argument("Grid must be uniforme");
+        }
+        if (MyGrid.CanCoarsen() == false)
+        {
+            throw std::invalid_argument("Grid values can't perform coarse operation");
+        }
+        if (Lx <= 0. || Ly <= 0.)
+        {
+            throw std::invalid_argument("Lenghts must be positive.");
+        }
+
+        if (tol <= 0)
+        {
+            throw std::invalid_argument("Tolerence must be positive.");
+        }
+        if (maxIter <= 0 || SmoothingIter <= 0)
+        {
+            throw std::invalid_argument("Number of iterations must be positive.");
+        }
+        if (Levels <= 0)
+        {
+            throw std::invalid_argument("Number of V-cycle levels must be positive.");
+        }
+
+        if (MinSize <= 0)
+        {
+            throw std::invalid_argument("Minimum number of grid dimensions for V-cycle must be positive");
+        }
+        if (smootherOmega <= 0 || smootherOmega >= 1)
+        {
+            throw std::invalid_argument("Smoother omega must be between 0 and 1");
+        }
+    }
+    catch (const std::exception &e)
+    {
+        std::cerr << "Error: " << e.what() << std::endl;
+        return 1;
+    }
+
+    ManufacturedSolution2D MySolution = MakeManufacturedSolution(TypeSol, Lx, Ly);
+
+    Poisson2D MyPb(MyGrid, MySolution.u, MySolution.f);
     LinearOperator2D A(MyGrid);
     SolverCG MySolver1(tol, maxIter);
 
@@ -93,8 +106,8 @@ int main()
     Eigen::VectorXd InvA = Eigen::VectorXd::Constant(unknows, A_inv);
     const Jacobi &MyJacobi(InvA);
 
-    JacobiSmoother MySmoother(2. / 3., 3);
-    MultiGrid2D MyMultiGrid(4, 7, 3, MySmoother, MyGrid, A);
+    JacobiSmoother MySmoother(smootherOmega, SmoothingIter);
+    MultiGrid2D MyMultiGrid(Levels, MinSize, SmoothingIter, MySmoother, MyGrid, A);
 
     SolverPCG MySolver2(tol, maxIter, MyJacobi);
     SolverPCG MySolver3(tol, maxIter, MyMultiGrid);
@@ -107,16 +120,22 @@ int main()
     Eigen::VectorXd u_approx3(unknows);
 
     std::cout << "CG : ";
+    auto startCG = std::chrono::high_resolution_clock::now();
     u_approx1 = MySolver1.Solve(A, f_vect);
+    auto endCG = std::chrono::high_resolution_clock::now();
+    double timeCG = std::chrono::duration<double>(endCG - startCG).count();
 
     std::cout << "PCG (JACOBI): ";
+    auto startJacobi = std::chrono::high_resolution_clock::now();
     u_approx2 = MySolver2.Solve(A, f_vect);
+    auto endJacobi = std::chrono::high_resolution_clock::now();
+    double timeJacobi = std::chrono::duration<double>(endJacobi - startJacobi).count();
 
+    auto startMulti = std::chrono::high_resolution_clock::now();
     std::cout << "PCG (MULTIGRID): ";
     u_approx3 = MySolver3.Solve(A, f_vect);
-
-    // std::cout << "Solution (approx | exact) :\n";
-    // print(u_approx1, u_exact);
+    auto endMulti = std::chrono::high_resolution_clock::now();
+    double timeMulti = std::chrono::duration<double>(endMulti - startMulti).count();
 
     double diff1 = (u_approx1 - u_exact).norm();
     double diff2 = (u_approx2 - u_exact).norm();
@@ -133,6 +152,10 @@ int main()
     std::cout << "Rel error CG: " << relError1 << std::endl;
     std::cout << "Rel error PCG (Jacobi): " << relError2 << std::endl;
     std::cout << "Rel error PCG (Multigrid): " << relError3 << std::endl;
+
+    std::cout << "Time CG: " << timeCG << "s" << std::endl;
+    std::cout << "Time PCG (Jacobi): " << timeJacobi << "s" << std::endl;
+    std::cout << "Time PCG (Multigrid): " << timeMulti << "s" << std::endl;
 
     return 0;
 }

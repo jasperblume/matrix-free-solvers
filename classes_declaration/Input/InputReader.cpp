@@ -7,47 +7,47 @@
 
 namespace
 {
-// Remove leading and trailing spaces, tabs and carriage returns
-std::string Trim(const std::string &text)
-{
-    const std::size_t first = text.find_first_not_of(" \t\r");
-    if (first == std::string::npos)
+    // Remove leading and trailing spaces, tabs and carriage returns
+    std::string Trim(const std::string &text)
     {
-        return "";
+        const std::size_t first = text.find_first_not_of(" \t\r");
+        if (first == std::string::npos)
+        {
+            return "";
+        }
+        const std::size_t last = text.find_last_not_of(" \t\r");
+        return text.substr(first, last - first + 1);
     }
-    const std::size_t last = text.find_last_not_of(" \t\r");
-    return text.substr(first, last - first + 1);
-}
 
-// Convert a whole string to an int; false if it is not exactly one integer
-bool ParseInt(const std::string &text, int &value)
-{
-    try
+    // Convert a whole string to an int; false if it is not exactly one integer
+    bool ParseInt(const std::string &text, int &value)
     {
-        std::size_t used = 0;
-        value = std::stoi(text, &used);
-        return used == text.size();
+        try
+        {
+            std::size_t used = 0;
+            value = std::stoi(text, &used);
+            return used == text.size();
+        }
+        catch (const std::logic_error &) // std::invalid_argument or std::out_of_range
+        {
+            return false;
+        }
     }
-    catch (const std::logic_error &) // std::invalid_argument or std::out_of_range
-    {
-        return false;
-    }
-}
 
-// Convert a whole string to a double; false if it is not exactly one number
-bool ParseDouble(const std::string &text, double &value)
-{
-    try
+    // Convert a whole string to a double; false if it is not exactly one number
+    bool ParseDouble(const std::string &text, double &value)
     {
-        std::size_t used = 0;
-        value = std::stod(text, &used);
-        return used == text.size();
+        try
+        {
+            std::size_t used = 0;
+            value = std::stod(text, &used);
+            return used == text.size();
+        }
+        catch (const std::logic_error &)
+        {
+            return false;
+        }
     }
-    catch (const std::logic_error &)
-    {
-        return false;
-    }
-}
 } // namespace
 
 // *******************

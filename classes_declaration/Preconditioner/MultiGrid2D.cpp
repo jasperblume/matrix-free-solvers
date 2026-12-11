@@ -179,7 +179,7 @@ Eigen::VectorXd MultiGrid2D::Prolongation(Eigen::VectorXd &z, Grid2D &CurrentGri
     double v4;
 
     int Nx = NewGrid.GetNx();
-    int Ny = NewGrid.GetNx();
+    int Ny = NewGrid.GetNy();
 
     for (int j = 0; j < NewGrid.GetNy(); j++)
     {
